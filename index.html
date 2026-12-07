@@ -177,7 +177,8 @@ safely(function(){
 safely(function(){
  const links=all('#nav a');const sections=all('main section');const top=el('topHeader');
  if(!links.length||!sections.length)return;
- let current='';
+ let current='',animation=0,navigating=false;
+ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  function activate(section){
    if(!section||section.id===current)return;current=section.id;
    links.forEach(function(a){let active=a.getAttribute('href')==='#'+section.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
@@ -185,10 +186,11 @@ safely(function(){
    if(name)name.textContent=section.getAttribute('data-nav-label')||section.id;
    // Keep the active tab visible without scrolling the whole page.
    const selected=links.find(a=>a.classList.contains('active'));
-   if(selected){const nav=el('nav');if(nav){const left=selected.offsetLeft-nav.offsetLeft;nav.scrollTo({left:Math.max(0,left-nav.clientWidth/2+selected.clientWidth/2),behavior:'instant'});}}
+   if(selected){const nav=el('nav');if(nav){const left=selected.offsetLeft-nav.offsetLeft;nav.scrollTo({left:Math.max(0,left-nav.clientWidth/2+selected.clientWidth/2),behavior:reduceMotion.matches?'instant':'smooth'});}}
  }
  let pending=false;
  function updateByScroll(){
+  pending=false;if(navigating)return;
   const height=top?top.getBoundingClientRect().height:120;
   let chosen=sections[0];
   for(const s of sections){if(s.getBoundingClientRect().top<=height+30)chosen=s;else break;}
@@ -198,8 +200,34 @@ safely(function(){
  function updateHeaderOffset(){document.documentElement.style.setProperty('--header-offset',((top?top.getBoundingClientRect().height:120)+16)+'px');}
  updateHeaderOffset();
  if(window.ResizeObserver&&top)new ResizeObserver(updateHeaderOffset).observe(top);
- window.addEventListener('resize',function(){updateHeaderOffset();updateByScroll()});
- links.forEach(function(a){a.addEventListener('click',function(){let id=a.getAttribute('href').slice(1);activate(el(id));});});
+ window.addEventListener('resize',function(){cancelNavigation();updateHeaderOffset();updateByScroll()});
+ function cancelNavigation(){
+  cancelAnimationFrame(animation);animation=0;navigating=false;updateByScroll();
+ }
+ window.addEventListener('wheel',cancelNavigation,{passive:true});
+ window.addEventListener('touchstart',cancelNavigation,{passive:true});
+ window.addEventListener('keydown',function(e){if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))cancelNavigation();});
+ links.forEach(function(a){a.addEventListener('click',function(e){
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const target=el(a.getAttribute('href').slice(1));if(!target)return;
+  e.preventDefault();cancelAnimationFrame(animation);navigating=true;activate(target);
+  if(location.hash!==a.getAttribute('href'))history.pushState(null,'',a.getAttribute('href'));
+  const start=window.scrollY;
+  const offset=(top?top.getBoundingClientRect().height:120)+16;
+  const end=Math.max(0,Math.min(start+target.getBoundingClientRect().top-offset,document.documentElement.scrollHeight-window.innerHeight));
+  const distance=end-start;
+  const duration=reduceMotion.matches?0:Math.min(900,400+Math.sqrt(Math.abs(distance))*8);
+  const started=performance.now();
+  function frame(now){
+   const progress=duration?Math.min(1,(now-started)/duration):1;
+   const eased=progress<0.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
+   window.scrollTo({top:start+distance*eased,behavior:'instant'});
+   if(progress<1){animation=requestAnimationFrame(frame);return;}
+   animation=0;navigating=false;
+   target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
+  }
+  animation=requestAnimationFrame(frame);
+ });});
  updateByScroll();
 });
 })();</script></body></html>
