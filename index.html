@@ -62,17 +62,17 @@ html{scroll-padding-top:var(--header-offset,145px)}
 @media(max-width:600px){#allDays{margin-bottom:22px}#days .panel:has(> h3:first-child){margin-top:16px;padding-top:19px;padding-bottom:19px}}
 
 /* Free on-device FAQ search: no AI API, no sent questions, no additional fees */
-.travelBot{margin:0 0 24px;padding:22px 24px;background:var(--card,#fffdf9);border:1px solid var(--line,#e5d8c8);border-radius:16px;box-shadow:0 5px 18px #4d3b2810}
+.travelBot{margin:0 0 24px;padding:14px 16px;background:var(--card,#fffdf9);border:1px solid var(--line,#e5d8c8);border-radius:16px;box-shadow:0 5px 18px #4d3b2810}
 .travelBot h2{font-size:20px;margin:0 0 5px}.travelBotIntro{font-size:13px;margin:0 0 14px;opacity:.78}
 .travelBotForm{display:flex;gap:8px;align-items:stretch}.travelBotInput{min-width:0;flex:1;border:1px solid #bba898;border-radius:9px;padding:12px 13px;color:#282523;background:#fff;font:inherit;font-size:16px}.travelBotBtn{flex:none;background:#86503b;color:white;border:0;border-radius:9px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
 .travelBotHints{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}.travelBotHints button{background:transparent;border:1px solid #cfbdac;color:inherit;border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
 .travelBotOutput{margin-top:15px;padding:14px 16px;background:#f6eee2;border-radius:10px;font-size:14px;line-height:1.8}.travelBotOutput[hidden]{display:none}.travelBotOutput strong{display:block;margin-bottom:5px}.travelBotOutput p{margin:0 0 7px}.travelBotOutput a{color:#70412d;text-decoration:underline}
 .chefWalkInset{padding:4px 18px 22px}.chefWalkPanel{margin:10px 0 0!important;padding:18px 20px!important;min-width:0}.chefWalkSteps{margin:12px 0 16px;padding:0 0 0 28px;line-height:1.9;font-size:13px}.chefWalkSteps li{padding:3px 0 3px 5px;border-bottom:1px dashed #dfd3c5}.chefWalkSteps li:last-child{border:0}.chefWalkPanel .info.warn{margin:15px 0}
-@media(max-width:600px){.travelBot{padding:18px 15px;margin-bottom:20px}.travelBotForm{gap:6px}.travelBotBtn{padding:8px 12px}.chefWalkInset{padding:6px 13px 20px}.chefWalkPanel{padding:17px 15px!important}.chefWalkSteps{padding-left:24px}.chefWalkPanel .linkrow{gap:8px;flex-wrap:wrap}}
+@media(max-width:600px){.travelBot{padding:12px;margin-bottom:18px}.travelBotForm{gap:6px}.travelBotBtn{padding:8px 12px}.chefWalkInset{padding:6px 13px 20px}.chefWalkPanel{padding:17px 15px!important}.chefWalkSteps{padding-left:24px}.chefWalkPanel .linkrow{gap:8px;flex-wrap:wrap}}
 @media print{.travelBot{display:none}}
 </style></head><body><header class="top" id="topHeader"><div class="wrap"><div class="topInner"><span class="logo">MOROCCO / 2026</span><div class="topActions"><button class="smallbtn" id="darkBtn" type="button">☾ 配色</button><button class="smallbtn" onclick="window.print()" type="button">印刷</button></div></div><nav class="scrollNav" id="nav"><a href="#summary">01 サマリー</a><a href="#flights">02 航空券</a><a href="#hotels">03 宿泊</a><a href="#days">04 日程</a><a href="#basics">05 現地情報</a><a href="#culture">06 歴史・文化</a><a href="#souvenirs">07 お土産</a></nav><div aria-live="polite" class="locationIndicator"><span class="indicatorDot"></span><span>いま見ている場所：</span><strong id="currentSectionName">旅のサマリー</strong></div></div></header>
 <div class="hero"><div class="wrap"><div class="eyebrow">THE TRAVEL COMPANION · DEC 19–26</div><h1>モロッコ、<br/>色彩をめぐる8日間。</h1><div class="pillrow"><span class="pill">2026年12月19日〜26日</span><span class="pill">成田発・カタール航空</span><span class="pill">フェズ → シャウエン → マラケシュ</span></div><p style="margin-top:24px"><a href="./login.html" style="color:#fff;text-decoration:underline">予約・支払い情報を開く（保護ページ）</a></p></div></div>
-<main class="wrap page"><section class="travelBot" id="travelBot" aria-label="旅行の質問検索"><h2>💬 モロッコ旅行 Q&amp;A</h2><p class="travelBotIntro">日程やホテルについて質問できます。登録済みの旅行情報から探してお答えします（無料・AIではありません）。</p><form class="travelBotForm" id="travelBotForm"><input class="travelBotInput" id="travelBotInput" placeholder="例：ホテルはいつわかる？" aria-label="旅行についての質問" required><button class="travelBotBtn" type="submit">質問する</button></form><div class="travelBotHints" aria-label="よくある質問"><button type="button" data-travel-question="ホテルはいつわかる？">ホテルはいつわかる？</button><button type="button" data-travel-question="シャウエンでは何をする？">シャウエンの散策</button><button type="button" data-travel-question="ドーハの乗り継ぎは？">ドーハの乗り継ぎ</button><button type="button" data-travel-question="取消料は？">取消料は？</button></div><div id="travelBotOutput" class="travelBotOutput" role="status" aria-live="polite" hidden></div></section>
+<main class="wrap page"><section class="travelBot" id="travelBot" aria-label="旅行に質問する"><form class="travelBotForm" id="travelBotForm"><input class="travelBotInput" id="travelBotInput" placeholder="旅行について質問する…" aria-label="旅行についての質問" required><button class="travelBotBtn" type="submit">質問する</button></form><div id="travelBotOutput" class="travelBotOutput" role="status" aria-live="polite" hidden></div></section>
 <section data-nav-label="旅のサマリー" id="summary"><div class="sectHead"><span class="num">01</span><h2>旅のサマリー</h2></div><div class="grid2"><div class="panel"><h3>モロッコ周遊マップ</h3><div class="mapbox"><svg role="img" aria-label="モロッコ周遊の都市配置と矢印による移動順。日付と各経由地は直下の一覧に記載" viewBox="0 0 570 440">
 <defs>
  <linearGradient id="moroccoGround" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7edda"/><stop offset="1" stop-color="#c8d9c7"/></linearGradient>
@@ -284,30 +284,4 @@ safely(function(){
  });});
  updateByScroll();
 });
-})();</script><script>
-(function(){
-'use strict';
-const form=document.getElementById('travelBotForm'),input=document.getElementById('travelBotInput'),output=document.getElementById('travelBotOutput');
-if(!form||!input||!output)return;
-const entries=[
-{words:['ホテル','宿泊','宿','何時決ま','いつ決ま','いつわか','いつ分か'],question:'ホテルはいつわかる？',answer:'宿泊ホテル名は現在未確認です。旅行会社の案内では出発約21日前が決定の目安で、最終旅行日程表は出発7〜10日前（2026年12月9〜12日頃）を目安にマイページで確認できます。フェズ2泊・シャウエン1泊・マラケシュ2泊で、いずれもスタンダードクラスです。',link:'#hotels',label:'宿泊情報を見る'},
-{words:['シャウエン','青い街','青の街','散策','散歩'],question:'シャウエンはどう歩く？',answer:'12月22日にシャウエンへ移動し、旧市街を散策します。散策のおすすめ順は、バブ・エル・アイン→ウタ・エル・ハマム広場→エル・ハウタ広場→青い路地→バブ・オンザール→ラス・エル・マです。スペイン・モスクは時間に余裕がある場合に追加。',link:'#days',label:'DAY 04のおすすめルートを見る'},
-{words:['ドーハ','ハマド','乗り継','乗継','トランジット'],question:'ドーハでの乗り継ぎは？',answer:'往路は12月19日23:40ドーハ着、12月20日01:10出発（乗継90分）。復路は12月26日00:15着、02:15発（120分）。国際線の乗継案内「Transfers」に従い、当日の出発案内で搭乗口を確認してください。詳細は予約情報の保護ページ内にあります。',link:'./login.html',label:'保護ページで乗継ガイドを見る'},
-{words:['キャンセル','取消','解約','返金','違約金','約款','契約','補償','賠償'],question:'キャンセルや契約条件を知りたい',answer:'取消料や契約・補償の条件は、予約情報の保護ページに整理しています。正確な適用条件は阪急交通社の契約書面を優先してください。',link:'./login.html',label:'保護ページで契約条件を見る'},
-{words:['飛行機','フライト','便名','航空券','予約番号','eチケット','チケット番号','座席','席'],question:'航空券や座席は？',answer:'確定フライトの詳細や予約番号・eチケット番号・座席情報は、予約情報の保護ページで確認できます。',link:'./login.html',label:'保護ページで航空券を確認'},
-{words:['タンジェ','鉄道','列車','マラケシュへ','移動','カサヴォヤジャール'],question:'鉄道や移動について',answer:'12月20日はカサブランカから一等車でフェズへ約4時間。12月23日はシャウエンから英語ドライバーでタンジェ駅へ移動し、一等車でカサヴォヤジャール駅を経由・乗り換えてマラケシュへ向かいます。タンジェは観光なしの経由地です。',link:'#days',label:'日程表を確認'},
-{words:['フェズ','メディナ','タンネリ','カラウィーン','ネジャリン'],question:'フェズで何を観光する？',answer:'12月21日にフェズ半日観光を予定。バブ・ブージュルード、旧市街、ネジャリン噴水、アッタリーン・マドラサ、タンネリなどが書面に記載されています。実際の観光順は最終案内を優先してください。',link:'#days',label:'DAY 03を見る'},
-{words:['マラケシュ','フナ','バヒア','クトゥビア','スーク'],question:'マラケシュで何を観光する？',answer:'12月24日の半日観光ではバヒア宮殿、クトゥビア・モスク、ジャマ・エル・フナ広場、スーク、サード朝墳墓群などを予定しています。',link:'#days',label:'DAY 06を見る'},
-{words:['食事','朝食','昼食','夕食','レストラン'],question:'食事は何回ついている？',answer:'機内食を除く旅行会社の食事条件は朝食5回・昼食1回・夕食0回です。自由時間の食事は各自で手配します。',link:'#hotels',label:'ホテル・宿泊情報を見る'},
-{words:['帰国','帰り','日本着','成田着','何日に戻'],question:'帰国はいつ？',answer:'12月25日14:30にカサブランカを出発し、ドーハ乗り継ぎ後、12月26日17:55に成田空港へ到着する予定です（すべて現地時刻）。',link:'#days',label:'DAY 07・08を見る'},
-{words:['出発','いつから','いつ行','成田発','何日から'],question:'出発はいつ？',answer:'2026年12月19日（土）16:55に成田空港から出発し、ドーハ経由で12月20日06:35にカサブランカへ到着する予定です。',link:'#days',label:'DAY 01・02を見る'},
-{words:['支払い','残金','金額','旅行代金','費用'],question:'旅行代金の支払いは？',answer:'2名合計の旅行代金890,720円は全額支払い済みです。契約・支払いの詳細は保護ページで確認できます。',link:'./login.html',label:'保護ページを見る'},
-{words:['お土産','買い物','雑貨','バブーシュ','アルガン'],question:'おすすめのお土産は？',answer:'陶器、革製品、アルガンオイル、バブーシュなどを候補としてまとめています。訪問都市で絞り込みできます。',link:'#souvenirs',label:'お土産を見る'}
-];
-function normalize(q){return String(q||'').normalize('NFKC').toLowerCase().replace(/[\s　！？?。、,.・]/g,'')}
-function respond(q){const n=normalize(q);output.hidden=false;output.replaceChildren();let found=null,score=0;for(const item of entries){let pts=0;for(const word of item.words){if(n.includes(normalize(word)))pts+=word.length>3?3:2;}if(pts>score){score=pts;found=item;}}
-const title=document.createElement('strong'),body=document.createElement('p');if(found){title.textContent=found.question;body.textContent=found.answer;output.append(title,body);const a=document.createElement('a');a.href=found.link;a.textContent=found.label+' →';output.append(a)}else{title.textContent='該当する回答が見つかりませんでした';body.textContent='この検索ボットは事前登録した質問にのみ対応しています。「ホテル」「移動」「乗り継ぎ」「シャウエン」「取消料」などの言葉を入れて質問してください。';output.append(title,body)}}
-form.addEventListener('submit',ev=>{ev.preventDefault();if(input.value.trim())respond(input.value.trim())});
-document.querySelectorAll('[data-travel-question]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.travelQuestion;respond(input.value)}));
-})();
-</script></body></html>
+})();</script><script src="./faq.js" defer></script></body></html>
