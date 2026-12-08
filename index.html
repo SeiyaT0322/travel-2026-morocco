@@ -70,9 +70,27 @@ html{scroll-padding-top:var(--header-offset,145px)}
 .chefWalkInset{padding:4px 18px 22px}.chefWalkPanel{margin:10px 0 0!important;padding:18px 20px!important;min-width:0}.chefWalkSteps{margin:12px 0 16px;padding:0 0 0 28px;line-height:1.9;font-size:13px}.chefWalkSteps li{padding:3px 0 3px 5px;border-bottom:1px dashed #dfd3c5}.chefWalkSteps li:last-child{border:0}.chefWalkPanel .info.warn{margin:15px 0}
 @media(max-width:600px){.travelBot{width:calc(100% - 24px);padding:13px 14px;margin:28px auto 38px}.travelBotForm{gap:6px}.travelBotBtn{padding:8px 12px}.chefWalkInset{padding:6px 13px 20px}.chefWalkPanel{padding:17px 15px!important}.chefWalkSteps{padding-left:24px}.chefWalkPanel .linkrow{gap:8px;flex-wrap:wrap}}
 @media print{.travelBot{display:none}}
+
+.travelBotHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.travelBotHeading h2{font-size:20px;margin:0}
+.travelBotEyebrow{font-size:10px;letter-spacing:.16em;font-weight:700;color:#9b755d;margin-bottom:2px}
+.travelBotReset{border:1px solid #cfbdac;border-radius:30px;padding:6px 12px;font-size:11px;color:var(--ink);background:var(--paper);white-space:nowrap}
+.travelBotIntro{margin:0 0 15px;font-size:12px;color:var(--muted)}
+.travelBotOutput{max-height:490px;overflow:auto;margin:0 0 12px;padding:13px!important;background:var(--paper)!important;border:1px solid var(--line);border-radius:12px!important;scrollbar-width:thin}
+.travelBotMessage{margin:0 0 13px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.travelBotMessage:last-child{margin-bottom:0}
+.travelBotMine{align-items:flex-end}
+.travelBotSpeaker{font-size:10px;color:var(--muted);font-weight:700}
+.travelBotMessageBody{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;max-width:min(100%,670px);padding:10px 13px;border-radius:12px;background:#f1e6da;border:1px solid #eadbcd;color:var(--ink)}
+.travelBotMine .travelBotMessageBody{background:var(--teal);color:#fff;border-color:transparent}
+.travelBotMessage[data-state="loading"] .travelBotMessageBody{opacity:.7}
+.travelBotMessage[data-state="error"] .travelBotMessageBody{border-color:#c98980;background:#fff1ee;color:#8f352c}
+.travelBotStatus{font-size:11px;color:var(--muted);margin:10px 0 0}
+.travelBotBtn:disabled,.travelBotReset:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){.travelBotHeading h2{font-size:18px}.travelBotReset{padding:5px 9px}.travelBotOutput{max-height:420px;padding:10px!important}.travelBotMessageBody{font-size:13px}}
 </style></head><body><header class="top" id="topHeader"><div class="wrap"><div class="topInner"><span class="logo">MOROCCO / 2026</span><div class="topActions"><button class="smallbtn" id="darkBtn" type="button">☾ 配色</button><button class="smallbtn" onclick="window.print()" type="button">印刷</button></div></div><nav class="scrollNav" id="nav"><a href="#summary">01 サマリー</a><a href="#flights">02 航空券</a><a href="#hotels">03 宿泊</a><a href="#days">04 日程</a><a href="#basics">05 現地情報</a><a href="#culture">06 歴史・文化</a><a href="#souvenirs">07 お土産</a><a href="./expenses.html#register">支出を登録</a><a href="./expenses.html#overview">支出を確認</a></nav><div aria-live="polite" class="locationIndicator"><span class="indicatorDot"></span><span>いま見ている場所：</span><strong id="currentSectionName">旅のサマリー</strong></div></div></header>
 <div class="hero"><div class="wrap"><div class="eyebrow">THE TRAVEL COMPANION · DEC 19–26</div><h1>モロッコ、<br/>色彩をめぐる8日間。</h1><div class="pillrow"><span class="pill">2026年12月19日〜26日</span><span class="pill">成田発・カタール航空</span><span class="pill">フェズ → シャウエン → マラケシュ</span></div><p style="margin-top:24px"><a href="./login.html" style="color:#fff;text-decoration:underline">予約・支払い情報を開く（保護ページ）</a></p></div></div>
-<main class="wrap page"><section class="travelBot" id="travelBot" aria-label="旅行に質問する"><form class="travelBotForm" id="travelBotForm"><input class="travelBotInput" id="travelBotInput" placeholder="旅行について質問する…" aria-label="旅行についての質問" required><button class="travelBotBtn" type="submit">質問する</button></form><div id="travelBotOutput" class="travelBotOutput" role="status" aria-live="polite" hidden></div></section>
+<main class="wrap page"><section class="travelBot" id="travelBot" aria-label="モロッコ旅行AIチャット"><div class="travelBotHeading"><div><div class="travelBotEyebrow">YOUR TRAVEL ASSISTANT</div><h2>モロッコ旅行 AI</h2></div><button class="travelBotReset" type="button" id="travelBotReset" aria-label="会話をリセット">会話をリセット</button></div><p class="travelBotIntro">旅程から現地のおすすめまで、気軽に質問できます。前の質問を踏まえて続けて話せます。</p><div id="travelBotOutput" class="travelBotOutput" role="log" aria-live="polite" aria-label="AIとの会話" hidden></div><form class="travelBotForm" id="travelBotForm"><input class="travelBotInput" id="travelBotInput" placeholder="例：シャウエンでは何ができる？" aria-label="旅行についての質問" maxlength="400" autocomplete="off" required><button class="travelBotBtn" id="travelBotSubmit" type="submit">質問する</button></form><p id="travelBotStatus" class="travelBotStatus" role="status">AIの回答は参考情報です。最新情報や確定日程は公式情報で確認してください。</p></section>
 <section data-nav-label="旅のサマリー" id="summary"><div class="sectHead"><span class="num">01</span><h2>旅のサマリー</h2></div><div class="grid2"><div class="panel"><h3>モロッコ周遊マップ</h3><div class="mapbox"><svg role="img" aria-label="モロッコ周遊の都市配置と矢印による移動順。日付と各経由地は直下の一覧に記載" viewBox="0 0 570 440">
 <defs>
  <linearGradient id="moroccoGround" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7edda"/><stop offset="1" stop-color="#c8d9c7"/></linearGradient>
@@ -284,4 +302,4 @@ safely(function(){
  });});
  updateByScroll();
 });
-})();</script><script src="./faq.js" defer></script></body></html>
+})();</script><script src="./travel-ai.js" defer></script></body></html>
