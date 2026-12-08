@@ -88,6 +88,23 @@ html{scroll-padding-top:var(--header-offset,145px)}
 .travelBotStatus{font-size:11px;color:var(--muted);margin:10px 0 0}
 .travelBotBtn:disabled,.travelBotReset:disabled{opacity:.6;cursor:wait}
 @media(max-width:600px){.travelBotHeading h2{font-size:18px}.travelBotReset{padding:5px 9px}.travelBotOutput{max-height:420px;padding:10px!important}.travelBotMessageBody{font-size:13px}}
+
+/* Readability: stronger, larger labels for itinerary and photo highlights. */
+#summary .timeday b{font-size:13px;font-weight:800;line-height:1.45}
+#summary .timeday span{font-size:12px;font-weight:650;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+#summary .timeday{padding:9px 3px;min-height:71px}
+#summary .info{font-size:13px;font-weight:550;line-height:1.8}
+#summary .spot{padding:13px 12px}
+#summary .spot b{font-size:14px;font-weight:750;line-height:1.5}
+#summary .spot span{font-size:12px;font-weight:550;line-height:1.65;color:var(--ink);opacity:.85;margin-top:3px}
+#summary .panel h3{font-weight:750}
+@media(max-width:600px){
+ #summary .timeline{grid-template-columns:repeat(8,minmax(58px,1fr));overflow-x:auto;scrollbar-width:thin;padding-bottom:5px}
+ #summary .timeday span{font-size:11.5px}
+ #summary .spot{padding:12px 10px}
+ #summary .spot b{font-size:13px}
+ #summary .spot span{font-size:11.5px}
+}
 </style></head><body><header class="top" id="topHeader"><div class="wrap"><div class="topInner"><span class="logo">MOROCCO / 2026</span><div class="topActions"><button class="smallbtn" id="darkBtn" type="button">☾ 配色</button><button class="smallbtn" onclick="window.print()" type="button">印刷</button></div></div><nav class="scrollNav" id="nav"><a href="#summary">01 サマリー</a><a href="#flights">02 航空券</a><a href="#hotels">03 宿泊</a><a href="#days">04 日程</a><a href="#basics">05 現地情報</a><a href="#culture">06 歴史・文化</a><a href="#souvenirs">07 お土産</a><a href="./expenses.html#register">支出を登録</a><a href="./expenses.html#overview">支出を確認</a></nav><div aria-live="polite" class="locationIndicator"><span class="indicatorDot"></span><span>いま見ている場所：</span><strong id="currentSectionName">旅のサマリー</strong></div></div></header>
 <div class="hero"><div class="wrap"><div class="eyebrow">THE TRAVEL COMPANION · DEC 19–26</div><h1>モロッコ、<br/>色彩をめぐる8日間。</h1><div class="pillrow"><span class="pill">2026年12月19日〜26日</span><span class="pill">成田発・カタール航空</span><span class="pill">フェズ → シャウエン → マラケシュ</span></div><p style="margin-top:24px"><a href="./login.html" style="color:#fff;text-decoration:underline">予約・支払い情報を開く（保護ページ）</a></p></div></div>
 <main class="wrap page"><section class="travelBot" id="travelBot" aria-label="モロッコ旅行AIチャット"><div class="travelBotHeading"><div><div class="travelBotEyebrow">YOUR TRAVEL ASSISTANT</div><h2>モロッコ旅行 AI</h2></div><button class="travelBotReset" type="button" id="travelBotReset" aria-label="会話をリセット">会話をリセット</button></div><p class="travelBotIntro">旅程から現地のおすすめまで、気軽に質問できます。前の質問を踏まえて続けて話せます。</p><div id="travelBotOutput" class="travelBotOutput" role="log" aria-live="polite" aria-label="AIとの会話" hidden></div><form class="travelBotForm" id="travelBotForm"><input class="travelBotInput" id="travelBotInput" placeholder="例：シャウエンでは何ができる？" aria-label="旅行についての質問" maxlength="400" autocomplete="off" required><button class="travelBotBtn" id="travelBotSubmit" type="submit">質問する</button></form><p id="travelBotStatus" class="travelBotStatus" role="status">AIの回答は参考情報です。最新情報や確定日程は公式情報で確認してください。</p></section>
