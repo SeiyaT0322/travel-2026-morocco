@@ -62,13 +62,13 @@ html{scroll-padding-top:var(--header-offset,145px)}
 @media(max-width:600px){#allDays{margin-bottom:22px}#days .panel:has(> h3:first-child){margin-top:16px;padding-top:19px;padding-bottom:19px}}
 
 /* Free on-device FAQ search: no AI API, no sent questions, no additional fees */
-.travelBot{margin:0 0 24px;padding:14px 16px;background:var(--card,#fffdf9);border:1px solid var(--line,#e5d8c8);border-radius:16px;box-shadow:0 5px 18px #4d3b2810}
+.travelBot{margin:30px auto 46px;width:calc(100% - 32px);max-width:900px;padding:18px 20px;background:var(--card,#fffdf9);border:1px solid var(--line,#e5d8c8);border-radius:16px;box-shadow:0 5px 18px #4d3b2810}
 .travelBot h2{font-size:20px;margin:0 0 5px}.travelBotIntro{font-size:13px;margin:0 0 14px;opacity:.78}
 .travelBotForm{display:flex;gap:8px;align-items:stretch}.travelBotInput{min-width:0;flex:1;border:1px solid #bba898;border-radius:9px;padding:12px 13px;color:#282523;background:#fff;font:inherit;font-size:16px}.travelBotBtn{flex:none;background:#86503b;color:white;border:0;border-radius:9px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
 .travelBotHints{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}.travelBotHints button{background:transparent;border:1px solid #cfbdac;color:inherit;border-radius:20px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
 .travelBotOutput{margin-top:15px;padding:14px 16px;background:#f6eee2;border-radius:10px;font-size:14px;line-height:1.8}.travelBotOutput[hidden]{display:none}.travelBotOutput strong{display:block;margin-bottom:5px}.travelBotOutput p{margin:0 0 7px}.travelBotOutput a{color:#70412d;text-decoration:underline}
 .chefWalkInset{padding:4px 18px 22px}.chefWalkPanel{margin:10px 0 0!important;padding:18px 20px!important;min-width:0}.chefWalkSteps{margin:12px 0 16px;padding:0 0 0 28px;line-height:1.9;font-size:13px}.chefWalkSteps li{padding:3px 0 3px 5px;border-bottom:1px dashed #dfd3c5}.chefWalkSteps li:last-child{border:0}.chefWalkPanel .info.warn{margin:15px 0}
-@media(max-width:600px){.travelBot{padding:12px;margin-bottom:18px}.travelBotForm{gap:6px}.travelBotBtn{padding:8px 12px}.chefWalkInset{padding:6px 13px 20px}.chefWalkPanel{padding:17px 15px!important}.chefWalkSteps{padding-left:24px}.chefWalkPanel .linkrow{gap:8px;flex-wrap:wrap}}
+@media(max-width:600px){.travelBot{width:calc(100% - 24px);padding:13px 14px;margin:28px auto 38px}.travelBotForm{gap:6px}.travelBotBtn{padding:8px 12px}.chefWalkInset{padding:6px 13px 20px}.chefWalkPanel{padding:17px 15px!important}.chefWalkSteps{padding-left:24px}.chefWalkPanel .linkrow{gap:8px;flex-wrap:wrap}}
 @media print{.travelBot{display:none}}
 </style></head><body><header class="top" id="topHeader"><div class="wrap"><div class="topInner"><span class="logo">MOROCCO / 2026</span><div class="topActions"><button class="smallbtn" id="darkBtn" type="button">☾ 配色</button><button class="smallbtn" onclick="window.print()" type="button">印刷</button></div></div><nav class="scrollNav" id="nav"><a href="#summary">01 サマリー</a><a href="#flights">02 航空券</a><a href="#hotels">03 宿泊</a><a href="#days">04 日程</a><a href="#basics">05 現地情報</a><a href="#culture">06 歴史・文化</a><a href="#souvenirs">07 お土産</a></nav><div aria-live="polite" class="locationIndicator"><span class="indicatorDot"></span><span>いま見ている場所：</span><strong id="currentSectionName">旅のサマリー</strong></div></div></header>
 <div class="hero"><div class="wrap"><div class="eyebrow">THE TRAVEL COMPANION · DEC 19–26</div><h1>モロッコ、<br/>色彩をめぐる8日間。</h1><div class="pillrow"><span class="pill">2026年12月19日〜26日</span><span class="pill">成田発・カタール航空</span><span class="pill">フェズ → シャウエン → マラケシュ</span></div><p style="margin-top:24px"><a href="./login.html" style="color:#fff;text-decoration:underline">予約・支払い情報を開く（保護ページ）</a></p></div></div>
@@ -229,7 +229,7 @@ safely(function(){
 });
 
 safely(function(){
- const links=all('#nav a');const sections=all('main section');const top=el('topHeader');
+ const links=all('#nav a');const sections=all('main section[data-nav-label]');const top=el('topHeader');
  if(!links.length||!sections.length)return;
  let current='',animation=0,navigating=false;
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
