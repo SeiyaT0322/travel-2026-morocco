@@ -50,6 +50,10 @@ const FACTS = `
 `;
 
 const MODEL='@cf/zai-org/glm-4.7-flash';
+const COMPARE_MODELS=[
+  {id:'glm',name:'GLM-4.7-Flash',model:'@cf/zai-org/glm-4.7-flash'},
+  {id:'gemma',name:'Gemma 4 26B A4B',model:'@cf/google/gemma-4-26b-a4b-it'}
+];
 const APPROVED_ORIGIN='https://seiyat0322.github.io';
 const RESPONSE_HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
 function reply(body,status=200,origin=''){
@@ -63,6 +67,44 @@ function extract(result){
   if(Array.isArray(content))return content.filter(v=>v?.type==='text').map(v=>v.text||'').join('').trim();
   return '';
 }
+const COMPARE_HTML = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>旅行AIモデル比較</title><style>
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#f7f2eb;color:#33251b;font:15px/1.7 system-ui,sans-serif}main{max-width:1000px;margin:auto}h1{font-size:24px;margin:0 0 7px}.help{color:#76695f;font-size:13px}.controls{background:#fff;border:1px solid #e6d7c8;padding:16px;border-radius:13px;margin:15px 0}textarea{width:100%;min-height:90px;border-radius:10px;padding:12px;border:1px solid #c8b6a7;font:inherit;font-size:16px}button{background:#875139;color:#fff;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold}button:disabled{opacity:.55}.presets{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.presets button{background:white;border:1px solid #c8b6a7;color:#33251b;font-size:12px;padding:7px 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:white;border:1px solid #e6d7c8;border-radius:12px;padding:15px;min-height:180px}h2{font-size:18px;margin:0 0 12px}.answer{white-space:pre-wrap;line-height:1.8}.meta{font-size:12px;color:#76695f}.settings{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.settings label{font-size:13px}.settings select{padding:8px;border-radius:8px;border:1px solid #c8b6a7}.results{margin-top:18px}.results h3{font-size:17px}.case{background:#fff;border:1px solid #e6d7c8;border-radius:12px;padding:13px;margin:11px 0}a{color:#875139}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style></head><body><main><p><a href="/">← 通常チャットに戻る</a></p><h1>旅行AI・2モデル比較</h1><p class="help">同じ旅行情報・同じ質問・同じ会話履歴でGLMとGemmaに質問します。比較1回でAIを2回利用します。個人情報は入力しないでください。</p>
+<div class="controls"><label for="question">比較する質問</label><textarea id="question">モロッコで事前に予約しておいた方がいい施設ある？</textarea>
+<div class="presets"><button type="button" data-test="0">予約すべき施設</button><button type="button" data-test="1">スパの会話理解</button><button type="button" data-test="2">現地の移動手段</button><button type="button" data-test="3">マラケシュの滞在</button><button type="button" data-test="4">未確認情報への対応</button></div>
+<div class="settings"><label>比較時の文脈<select id="context"><option value="0">履歴なし</option><option value="1">「事前に予約しておく施設は？」と聞いた後</option><option value="2">「モロッコでの移動時間は？」と聞いた後</option><option value="3">「マラケシュは5日目に着く？」と聞いた後</option></select></label><button id="run">2モデルに同時質問</button></div><p id="status" class="help">「2モデルに同時質問」を押してください。</p></div>
+<div class="grid"><section class="panel"><h2>GLM-4.7-Flash</h2><div id="glm" class="answer">未実行</div><p id="glmMeta" class="meta"></p></section><section class="panel"><h2>Gemma 4 26B A4B</h2><div id="gemma" class="answer">未実行</div><p id="gemmaMeta" class="meta"></p></section></div>
+<section class="results"><h3>比較ポイント</h3><p class="help">①質問の意図に答えているか ②文脈を理解できるか ③旅程の事実を間違えないか ④自然で簡潔か。モデルの優劣は実測結果を見て決めます。</p></section>
+</main><script>
+const presets=[
+{q:'モロッコで事前に予約しておいた方がいい施設ある？',context:0},
+{q:'そうじゃなくて、これから予約しておく施設。スパとか',context:1},
+{q:'それはバス？',context:2},
+{q:'ん、2日いるってこと？',context:3},
+{q:'ホテルの代金はいくら？',context:0}
+];
+document.querySelectorAll('[data-test]').forEach(b=>b.addEventListener('click',()=>{const p=presets[Number(b.dataset.test)];document.getElementById('question').value=p.q;document.getElementById('context').value=String(p.context);}));
+const contexts={
+0:[],
+1:[{role:'user',content:'モロッコで事前に予約しておいた方がいいものある？'},{role:'assistant',content:'ホテルの予約状況は保護ページで確認できます。'}],
+2:[{role:'user',content:'モロッコについてからの移動時間は？'},{role:'assistant',content:'カサブランカからフェズは列車で約4時間、フェズからシャウエンは車で約3時間30分です。'}],
+3:[{role:'user',content:'マラケシュは5日目に着く？'},{role:'assistant',content:'はい、5日目の12月23日に到着して宿泊します。'}]
+};
+document.getElementById('run').addEventListener('click',async()=>{
+const btn=document.getElementById('run'),status=document.getElementById('status');
+const question=document.getElementById('question').value.trim();if(!question)return;
+btn.disabled=true;status.textContent='2モデルに質問しています…';
+for(const id of ['glm','gemma']){document.getElementById(id).textContent='生成中…';document.getElementById(id+'Meta').textContent='';}
+try{
+const r=await fetch('/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history:contexts[document.getElementById('context').value]||[]})});
+const data=await r.json();if(!r.ok)throw Error(data.error||'呼び出し失敗');
+for(const x of data.results){document.getElementById(x.id).textContent=x.answer||x.error||'回答なし';document.getElementById(x.id+'Meta').textContent=x.ms+' ms'+(x.error?'（エラー）':'');}
+status.textContent='比較完了。答えの正確さ・文脈理解・自然さを見比べてください。';
+}catch(err){status.textContent='エラー：'+err.message;for(const id of ['glm','gemma'])if(document.getElementById(id).textContent==='生成中…')document.getElementById(id).textContent='取得できませんでした';}
+finally{btn.disabled=false;}
+});
+<\/script></body></html>`;
+
 const HTML = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>モロッコ旅行 AI</title><style>
 *{box-sizing:border-box}body{margin:0;padding:22px 14px;font:15px/1.7 system-ui,sans-serif;background:#f7f2eb;color:#33251b}main{max-width:720px;margin:auto}h1{font-size:22px}#chat{min-height:260px;padding:16px;background:white;border:1px solid #e7d6c5;border-radius:14px;white-space:pre-wrap}.line{margin:0 0 14px}form{display:flex;gap:8px;margin-top:12px}input{min-width:0;flex:1;border:1px solid #c8b6a7;border-radius:10px;padding:12px;font:inherit;font-size:16px}button{background:#875139;color:white;border:0;border-radius:10px;padding:0 14px;font-weight:bold}button:disabled{opacity:.55}
@@ -75,7 +117,8 @@ export default {
  async fetch(request,env){
    const url=new URL(request.url),origin=request.headers.get('Origin')||'';
    if(request.method==='GET'&&url.pathname==='/')return new Response(HTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
-   if(url.pathname!=='/chat')return reply({error:'Not found'},404,origin);
+   if(request.method==='GET'&&url.pathname==='/compare')return new Response(COMPARE_HTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+   if(url.pathname!=='/chat'&&url.pathname!=='/compare')return reply({error:'Not found'},404,origin);
    if(request.method==='OPTIONS'){
      if(origin!==APPROVED_ORIGIN)return new Response(null,{status:403});
      return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':APPROVED_ORIGIN,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'600','Vary':'Origin'}});
@@ -88,6 +131,22 @@ export default {
    try{
      if(Number(request.headers.get('Content-Length')||0)>12000)return reply({error:'質問が長すぎます'},413,origin);
      const input=await request.json();
+     if(url.pathname==='/compare'){
+       const question=String(input?.question||'').trim().slice(0,400);
+       if(!question)return reply({error:'質問を入力してください'},400,origin);
+       const history=Array.isArray(input?.history)?input.history.slice(-8).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,500)})):[];
+       const messages=[{role:'system',content:FACTS},...history,{role:'user',content:question}];
+       // Run independently so a temporary error in one model does not hide the other model's result.
+       const results=await Promise.all(COMPARE_MODELS.map(async m=>{
+         const start=Date.now();
+         try{
+           const out=await env.AI.run(m.model,{messages,max_completion_tokens:750,temperature:0.15,chat_template_kwargs:{enable_thinking:false}});
+           const answer=extract(out);
+           return {id:m.id,name:m.name,answer:answer||'',error:answer?'':'回答本文が空でした',ms:Date.now()-start};
+         }catch(e){console.error('Comparison inference failure:',m.id,String(e?.message||e));return {id:m.id,name:m.name,answer:'',error:'モデルの呼び出しに失敗しました',ms:Date.now()-start};}
+       }));
+       return reply({results},200,origin);
+     }
      const question=String(input?.question||'').slice(0,400).trim();
      if(!question)return reply({error:'質問を入力してください'},400,origin);
      const history=Array.isArray(input.history)?input.history.slice(-12).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,600)})):[];
