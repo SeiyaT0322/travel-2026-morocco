@@ -39,3 +39,7 @@
 - Cloudflareの無料枠がある場合でも、公開Workerの利用状況をCloudflareダッシュボードで監視してください。
 - 公開APIの不正利用に対するレート制限は別途検討してください。Origin検証だけではアクセス制限になりません。
 - 既存のGitHub Pagesの質問欄はまだオフラインFAQです。Workerが自動デプロイされ動作確認できた後、AI APIへ切り替えます。
+
+## 初回自動ビルド確認
+
+Cloudflare Workers BuildsとGitHubの接続後、mainブランチの更新で本Workerが自動デプロイされることを確認するためのコミットです。
