@@ -65,8 +65,9 @@ export default {
      return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':APPROVED_ORIGIN,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'600','Vary':'Origin'}});
    }
    if(request.method!=='POST')return reply({error:'POSTのみ対応します'},405,origin);
-   // The Worker test page sends no Origin; the GitHub Pages site sends its trusted Origin.
-   if(origin&&origin!==APPROVED_ORIGIN)return reply({error:'許可されていないサイトです'},403,origin);
+   // Allow the Worker's own test page (same-origin) and the public travel guide on GitHub Pages.
+   // Origin does not authenticate users; production rate limiting remains a separate task.
+   if(origin&&origin!==APPROVED_ORIGIN&&origin!==url.origin)return reply({error:'許可されていないサイトです'},403,origin);
    if(!env.AI)return reply({error:'Workers AI bindingのAIが設定されていません'},503,origin);
    try{
      if(Number(request.headers.get('Content-Length')||0)>12000)return reply({error:'質問が長すぎます'},413,origin);
