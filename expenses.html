@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#835039"><title>旅行の支出管理｜MOROCCO / 2026</title>
+<style>
+:root{--ink:#302b27;--muted:#76695f;--line:#e5d8c8;--bg:#f7f1e9;--paper:#fffdf9;--accent:#835039;--red:#a83d38}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--accent)}.wrap{width:min(100% - 28px,850px);margin:auto}.top{padding:17px 0;background:var(--paper);border-bottom:1px solid var(--line)}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-family:Georgia,serif;letter-spacing:.16em;font-weight:bold;font-size:14px}.link{font-size:13px;white-space:nowrap}.heading{padding:26px 0 16px}.heading h1{font-family:Georgia,"Yu Mincho",serif;font-size:clamp(26px,6vw,34px);margin:0 0 4px}.heading p{color:var(--muted);font-size:13px;margin:0}.tabs{display:flex;gap:9px;padding:0 0 18px}.tabs button{flex:1;border-radius:12px;padding:11px 8px;border:1px solid var(--line);background:var(--paper);color:var(--accent);font-weight:bold}.tabs button[aria-selected=true]{background:var(--accent);color:white}.card{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:22px;margin:0 0 20px;box-shadow:0 5px 18px #674b2910}.card h2{font-size:19px;margin:0 0 14px}.field{margin-bottom:17px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid #cbb9a9;border-radius:10px;background:white;color:#302b27;font-size:16px;min-width:0}.field textarea{resize:vertical;min-height:75px}.inline{display:grid;grid-template-columns:1fr 130px;gap:9px}.primary{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:13px 18px;font-weight:bold}.secondary{color:var(--accent);border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 13px}.danger{color:var(--red);border:1px solid #d8b5b2;background:transparent;border-radius:10px;padding:8px 12px}.actions{display:flex;gap:10px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin:4px 0}.status{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#f6f0e8;margin-bottom:18px;white-space:pre-wrap;font-size:13px}.status.error{border-color:#dfa7a3;background:#fff0ef;color:#8a2925}.status.ok{background:#edf6ef;border-color:#b1d0b7;color:#285d37}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:19px}.metric{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px}.metric small{color:var(--muted);display:block}.metric strong{display:block;font:700 25px/1.5 system-ui,sans-serif}.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:18px}.breakdown h3{font-size:15px;margin:0 0 8px}.summaryRow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.expenseItem{padding:14px 0;border-bottom:1px solid var(--line)}.expenseItem h3{font-size:16px;margin:0 0 3px}.expenseItem p{font-size:12px;color:var(--muted);margin:0 0 6px}.expenseItem .amount{font-weight:bold;color:var(--accent)}.expenseItem .actions{margin-top:10px}.empty{color:var(--muted);font-size:13px;padding:18px 0}details{margin:0 0 22px}details summary{cursor:pointer;font-size:13px;font-weight:bold}details .card{margin-top:8px}.footer{padding:12px 0 45px;text-align:center;color:var(--muted);font-size:11px}[hidden]{display:none!important}@media(max-width:520px){.card{padding:16px}.breakdown{grid-template-columns:1fr}.inline{grid-template-columns:1fr 110px}.metric strong{font-size:21px}}
+</style></head><body>
+<header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
+<main class="wrap">
+<div class="heading"><h1>旅の支出管理</h1><p>使った金額を記録して、日本円で振り返る。</p></div>
+<div class="tabs" role="tablist"><button id="tabRegister" type="button" role="tab" aria-selected="true">支出を登録</button><button id="tabOverview" type="button" role="tab" aria-selected="false">支出を確認</button></div>
+<div id="connectionStatus" class="status" role="status">接続設定を確認しています。</div>
+<details id="settings"><summary>接続設定・利用者の認証</summary><div class="card">
+<div class="field"><label for="endpoint">支出管理WorkerのURL</label><input id="endpoint" type="url" placeholder="https://morocco-expenses-api.○○.workers.dev"><p class="hint">Cloudflareで支出管理用Workerを作成後、URLを入力してください。URLのみ端末に保存されます。</p></div>
+<div class="field"><label for="accessKey">アクセスキー（支出管理専用）</label><input id="accessKey" type="password" autocomplete="off" placeholder="Cloudflareに設定したアクセスキー"><p class="hint">秘密のキーはこのタブを開いている間だけ端末に保持します。GitHubには保存しません。</p></div>
+<div class="actions"><button class="primary" id="connect" type="button">接続して一覧を読み込む</button><button class="secondary" id="disconnect" type="button">ログアウト</button></div>
+</div></details>
+<section id="registerPanel" class="card" aria-label="支出登録">
+<h2 id="formTitle">新しい支出を登録</h2>
+<form id="expenseForm">
+<div class="field"><label for="payer">支払者 *</label><input id="payer" list="payerList" placeholder="例：本人、同行者、友人A" required maxlength="80"><datalist id="payerList"><option value="本人"></option><option value="同行者"></option></datalist></div>
+<div class="field"><label for="spendDate">支払日 *</label><input id="spendDate" type="date" required></div>
+<div class="field"><label for="category">費目 *</label><select id="category" required><option>食事</option><option>交通</option><option>お土産</option><option>チケット</option><option>その他</option><option>宿泊</option></select></div>
+<div class="field"><label for="amount">支出額 *</label><div class="inline"><input id="amount" type="number" step="0.01" min="0.01" required placeholder="金額を入力"><select id="currency"><option value="MAD">MAD（現地通貨）</option><option value="JPY">JPY（日本円）</option></select></div><p class="hint" id="rateHint">MADは登録時の参考為替レートを自動取得・固定保存します。</p></div>
+<div class="field"><label for="memo">メモ（任意）</label><textarea id="memo" maxlength="400" placeholder="例：シャウエンで昼食"></textarea></div>
+<div class="actions"><button id="submitExpense" class="primary" type="submit">支出を登録する</button><button id="cancelEdit" class="secondary" type="button" hidden>編集をキャンセル</button></div>
+</form>
+</section>
+<section id="overviewPanel" hidden>
+<div class="metrics"><div class="metric"><small>合計支出（円換算）</small><strong id="totalYen">¥0</strong></div><div class="metric"><small>登録件数</small><strong id="totalCount">0件</strong></div></div>
+<div class="card"><div class="breakdown"><div><h3>支払者別</h3><div id="payerStats" class="empty">まだ支出はありません。</div></div><div><h3>費目別</h3><div id="categoryStats" class="empty">まだ支出はありません。</div></div></div></div>
+<div class="card"><div class="toprow"><h2>支出一覧</h2><button class="secondary" type="button" id="reload">再読み込み</button></div><p class="hint">編集・削除ができます。削除済みの支出は集計対象外です。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
+</section>
+<p class="footer">円換算は参考レートです。実際のカード利用明細と差が生じる場合があります。</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),trip='モロッコ2026';
+const categories=['食事','交通','お土産','チケット','その他','宿泊'];
+let items=[],editing=null,busy=false;
+const currency=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0});
+function dateLocal(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+function showStatus(s,type=''){const el=$('connectionStatus');el.textContent=s;el.className='status '+type;}
+function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');const key=$('accessKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url))throw Error('接続先はCloudflare Workersの https://...workers.dev URLを指定してください');if(!key)throw Error('アクセスキーを入力してください');return {url,key};}
+async function api(action,payload={}){
+ const {url,key}=config();
+ const res=await fetch(url+'/expenses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({action,payload})});
+ let obj;try{obj=await res.json();}catch(_){throw Error('APIからJSONが返りません。WorkerのコードとURLを確認してください');}
+ if(!res.ok||!obj.ok)throw Error(obj.error||'保存処理に失敗しました');
+ return obj;
+}
+function setTab(t){const overview=t==='overview';$('registerPanel').hidden=overview;$('overviewPanel').hidden=!overview;$('tabRegister').setAttribute('aria-selected',String(!overview));$('tabOverview').setAttribute('aria-selected',String(overview));location.hash=overview?'overview':'register';if(overview&&$('accessKey').value)load();}
+function safeDate(v){return typeof v==='string'?v.slice(0,10):'';}
+function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';$('currency').value='MAD';}
+function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;$('currency').value=item.currency;$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
+function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
+function yen(v){return currency.format(Math.round(num(v)));}
+function renderStats(parent,values){parent.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);if(!rows.length){parent.textContent='まだ支出はありません。';return;}for(const [label,value] of rows){const row=document.createElement('div');row.className='summaryRow';const left=document.createElement('span'),right=document.createElement('strong');left.textContent=label;right.textContent=yen(value);row.append(left,right);parent.append(row);}}
+function render(){
+ $('totalYen').textContent=yen(items.reduce((s,x)=>s+num(x.yen),0));$('totalCount').textContent=items.length+'件';
+ const payers={},cats={};for(const x of items){payers[x.payer]=(payers[x.payer]||0)+num(x.yen);cats[x.category]=(cats[x.category]||0)+num(x.yen);}
+ renderStats($('payerStats'),payers);renderStats($('categoryStats'),cats);
+ const datalist=$('payerList');datalist.replaceChildren();const names=new Set(['本人','同行者',...items.map(x=>x.payer)]);for(const name of names){const opt=document.createElement('option');opt.value=name;datalist.append(opt);}
+ const list=$('entries');list.replaceChildren();if(!items.length){list.textContent='まだ支出はありません。';return;}
+ for(const item of items){
+ const wrap=document.createElement('article');wrap.className='expenseItem';
+ const title=document.createElement('h3');title.textContent=(item.memo?item.memo+' ／ ':'')+item.category;
+ const detail=document.createElement('p');detail.textContent=safeDate(item.date)+' ・ '+item.payer+' ・ '+num(item.amount).toLocaleString('ja-JP')+' '+item.currency+(item.currency==='MAD'?'（1 MAD ≈ '+num(item.rate).toFixed(2)+'円、基準日 '+(item.rateDate||'不明')+'）':'');
+ const price=document.createElement('div');price.className='amount';price.textContent=yen(item.yen);
+ const actions=document.createElement('div');actions.className='actions';
+ const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='編集';edit.addEventListener('click',()=>fillEdit(item));
+ const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='削除';del.addEventListener('click',async()=>{if(!confirm('この支出を削除しますか？\nスプレッドシートには履歴が残ります。'))return;try{del.disabled=true;await api('delete',{id:item.id});showStatus('支出を削除しました。','ok');await load();}catch(e){showStatus(e.message,'error');del.disabled=false;}});
+ actions.append(edit,del);wrap.append(title,detail,price,actions);list.append(wrap);
+ }
+}
+async function load(){try{const result=await api('list');items=result.items||[];render();showStatus('スプレッドシートと接続中です。支出を登録・確認できます。','ok');$('settings').open=false;}catch(err){showStatus('接続できません：'+err.message,'error');$('settings').open=true;}}
+$('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
+$('spendDate').value=dateLocal();
+$('tabRegister').addEventListener('click',()=>setTab('register'));$('tabOverview').addEventListener('click',()=>setTab('overview'));
+$('connect').addEventListener('click',async()=>{try{const {url,key}=config();localStorage.setItem('morocco-expense-endpoint',url);sessionStorage.setItem('morocco-expense-key',key);await load();}catch(e){showStatus(e.message,'error');}});
+$('disconnect').addEventListener('click',()=>{$('accessKey').value='';sessionStorage.removeItem('morocco-expense-key');items=[];render();showStatus('ログアウトしました。再利用するにはアクセスキーを入力してください。');$('settings').open=true;});
+$('reload').addEventListener('click',load);$('cancelEdit').addEventListener('click',resetForm);
+$('currency').addEventListener('change',()=>{$('rateHint').textContent=$('currency').value==='MAD'?'MADは登録時の参考為替レートを自動取得・固定保存します。':'日本円の支出は為替換算せず、そのまま集計します。';});
+$('expenseForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
+ const payload={date:$('spendDate').value,payer:$('payer').value.trim(),category:$('category').value,memo:$('memo').value,currency:$('currency').value,amount:Number($('amount').value)};
+ if(!payload.payer||!payload.amount||payload.amount<=0){showStatus('支払者と正しい金額を入力してください。','error');return;}
+ if(editing)payload.id=editing;
+ busy=true;$('submitExpense').disabled=true;
+ try{await api(editing?'update':'create',payload);resetForm();showStatus('スプレッドシートに保存しました。','ok');await load();setTab('overview');}catch(err){showStatus('保存できません：'+err.message,'error');}finally{busy=false;$('submitExpense').disabled=false;}
+});
+if($('endpoint').value&&$('accessKey').value){load();}else{showStatus('初回設定が必要です。下の「接続設定・利用者の認証」を開いてWorkerのURLとアクセスキーを入力してください。');$('settings').open=true;}
+if(location.hash==='#overview')setTab('overview');
+})();
+</script></body></html>
