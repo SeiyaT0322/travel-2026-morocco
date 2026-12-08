@@ -3,11 +3,11 @@
 'use strict';const form=document.getElementById('form'),input=document.getElementById('password'),status=document.getElementById('status'),btn=document.getElementById('submit');function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 form.addEventListener('submit',async ev=>{ev.preventDefault();btn.disabled=true;status.textContent='確認中…';try{
  const res=await fetch('./booking.enc.json',{cache:'no-store'});if(!res.ok)throw Error('暗号化ファイルを読み込めません');const payload=await res.json();
- if(payload.version!==1||payload.kdf!=='PBKDF2-SHA256')throw Error('暗号化形式が違います');
+ if(payload.version!==2||payload.kdf!=='PBKDF2-SHA256')throw Error('暗号化形式が違います');
  const pw=new TextEncoder().encode(input.value),km=await crypto.subtle.importKey('raw',pw,'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(payload.salt),iterations:payload.iterations,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(payload.iv),additionalData:new TextEncoder().encode(payload.aad)},key,b64(payload.data));
- const record=JSON.parse(new TextDecoder().decode(plaintext));
+ const decompressed=await new Response(new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();const record=JSON.parse(new TextDecoder().decode(decompressed));
  sessionStorage.setItem('moroccoPrivateBooking',JSON.stringify(record));input.value='';location.replace('./booking.html');
  }catch(err){status.textContent='パスワードが違うか、データを読み込めません。確認して再入力してください。';input.value='';}finally{btn.disabled=false;}});
 </script></body></html>
