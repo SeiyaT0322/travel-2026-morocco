@@ -1,6 +1,6 @@
 // Morocco 2026 – Cloudflare Workers AI. Public travel details only.
 // Update this source on GitHub; Workers Builds deploys the /cloudflare-ai root.
-const FACTS = \`
+const FACTS = `
 あなたはモロッコ旅行（2026年12月19日〜26日）専属の日本語旅行アシスタント。
 質問への結論を最初に、自然で親しみやすい日本語で、通常1〜3文で答える。
 過剰に謝罪しない。指摘には事実を再確認して説明する。Markdownの**や#は使わない。
@@ -31,7 +31,7 @@ const FACTS = \`
 【食事】機内食を除き朝食5・昼食1・夕食0。
 【移動】英語ドライバー送迎、鉄道乗車・ホテルチェックインは基本的に各自行う、ポーターサービスなし。
 【注意】最終旅行日程表を優先する。
-\`;
+`;
 
 const MODEL='@cf/zai-org/glm-4.7-flash';
 const APPROVED_ORIGIN='https://seiyat0322.github.io';
@@ -47,14 +47,14 @@ function extract(result){
   if(Array.isArray(content))return content.filter(v=>v?.type==='text').map(v=>v.text||'').join('').trim();
   return '';
 }
-const HTML = \`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const HTML = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>モロッコ旅行 AI</title><style>
 *{box-sizing:border-box}body{margin:0;padding:22px 14px;font:15px/1.7 system-ui,sans-serif;background:#f7f2eb;color:#33251b}main{max-width:720px;margin:auto}h1{font-size:22px}#chat{min-height:260px;padding:16px;background:white;border:1px solid #e7d6c5;border-radius:14px;white-space:pre-wrap}.line{margin:0 0 14px}form{display:flex;gap:8px;margin-top:12px}input{min-width:0;flex:1;border:1px solid #c8b6a7;border-radius:10px;padding:12px;font:inherit;font-size:16px}button{background:#875139;color:white;border:0;border-radius:10px;padding:0 14px;font-weight:bold}button:disabled{opacity:.55}
 </style></head><body><main><h1>モロッコ旅行 AI</h1><div id="chat">旅行について質問してください。</div><form id="form"><input id="q" placeholder="シャウエンは何日目？" maxlength="400" required><button id="send">質問する</button></form></main>
 <script>
 const history=[],form=document.getElementById('form'),chat=document.getElementById('chat'),q=document.getElementById('q'),send=document.getElementById('send');let busy=false;
 form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!q.value.trim())return;busy=true;send.disabled=true;const question=q.value.trim();q.value='';if(!history.length)chat.textContent='';function line(t){const p=document.createElement('p');p.className='line';p.textContent=t;chat.append(p);return p;}line('あなた：'+question);const ans=line('AI：回答を作成しています…');try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history:history.slice(-12)})});const data=await r.json();if(!r.ok)throw Error(data.error||'通信に失敗しました');ans.textContent='AI：'+data.answer;history.push({role:'user',content:question},{role:'assistant',content:data.answer});}catch(err){ans.textContent='エラー：'+err.message;}finally{busy=false;send.disabled=false;}});
-<\/script></body></html>\`;
+<\/script></body></html>`;
 export default {
  async fetch(request,env){
    const url=new URL(request.url),origin=request.headers.get('Origin')||'';
