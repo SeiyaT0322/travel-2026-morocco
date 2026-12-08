@@ -51,7 +51,7 @@ function safeText_(v,max){
 }
 function validate_(p){
   const date=String(p.date||"");
-  if(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date+"T12:00:00Z")))throw Error("日付が不正です");
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date+"T12:00:00Z"))||new Date(date+"T12:00:00Z").toISOString().slice(0,10)!==date)throw Error("日付が不正です");
   const payer=safeText_(p.payer,80);if(!payer)throw Error("支払者を入力してください");
   const category=safeText_(p.category,30);if(!EXP.cats.includes(category))throw Error("費目を選択してください");
   const currency=String(p.currency||"");if(!EXP.currencies.includes(currency))throw Error("通貨を選択してください");
@@ -70,12 +70,13 @@ function rate_(currency,original){
   }catch(e){throw Error("為替レートを取得できません。通信状況を確認して再度登録してください");}
 }
 function toItem_(r){
-  return {trip:String(r[0]||""),id:String(r[1]||""),date:String(r[2]||""),payer:String(r[3]||""),category:String(r[4]||""),memo:String(r[5]||""),currency:String(r[6]||""),
+  const date = r[2] instanceof Date ? Utilities.formatDate(r[2],"Asia/Tokyo","yyyy-MM-dd") : String(r[2]||"");
+  return {trip:String(r[0]||""),id:String(r[1]||""),date:date,payer:String(r[3]||""),category:String(r[4]||""),memo:String(r[5]||""),currency:String(r[6]||""),
   amount:Number(r[7]||0),rate:Number(r[8]||0),yen:Number(r[9]||0),createdAt:String(r[10]||""),updatedAt:String(r[11]||""),status:String(r[12]||""),rateDate:String(r[13]||"")};
 }
 function list_(){
   const sh=sheet_(),last=sh.getLastRow();if(last<3)return [];
-  const data=sh.getRange(3,1,last-2,14).getDisplayValues();
+  const data=sh.getRange(3,1,last-2,14).getValues();
   return data.filter(r=>r[1]&&r[0]===EXP.trip&&r[12]==="有効").map(toItem_).reverse();
 }
 function rowForId_(sh,id){
