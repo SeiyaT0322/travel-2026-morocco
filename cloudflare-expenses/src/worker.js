@@ -14,6 +14,8 @@ export default {
   async fetch(request,env){
     const origin=request.headers.get('Origin')||'';
     const url=new URL(request.url);
+    // Public, read-only service status, safe to inspect before configuring a client.
+    if(request.method==='GET'&&url.pathname==='/')return respond({service:'morocco-expenses-api',status:'running',help:'Use /health to check deployment; expense operations require authorized POST /expenses.'},200,origin);
     // Public, read-only health endpoint. Never return secrets or expense data.
     if(request.method==='GET'&&url.pathname==='/health')return respond({ok:true,service:'morocco-expenses-api',version:'2026-12-08-health'},200,origin);
     if(request.method==='OPTIONS'){
