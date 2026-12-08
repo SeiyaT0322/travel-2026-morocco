@@ -1,0 +1,83 @@
+// Morocco 2026 – Cloudflare Workers AI. Public travel details only.
+// Update this source on GitHub; Workers Builds deploys the /cloudflare-ai root.
+const FACTS = \`
+あなたはモロッコ旅行（2026年12月19日〜26日）専属の日本語旅行アシスタント。
+質問への結論を最初に、自然で親しみやすい日本語で、通常1〜3文で答える。
+過剰に謝罪しない。指摘には事実を再確認して説明する。Markdownの**や#は使わない。
+「翌日」「そこ」「2日いる？」のような省略は直近の会話から対象を判断する。
+「何日目」は旅行開始12/19を1日目とする。「何泊」「何日間」「滞在日」「観光日」を混同しない。
+観光がない日を観光予定日と言わない。「候補」や未確定事項は確定済み扱いしない。
+予定が未確認ならその旨を述べ、創作しない。既に答えた内容の反復は必要最小限にする。
+質問が旅行・現地文化・観光・食事・マナー等なら一般的な知識でも回答してよいが、事実と推測を区別する。
+人物名・予約番号・eチケット・座席・契約・支出情報などの非公開情報は保持せず、保護ページで確認するよう案内する。
+リアルタイム天気・為替レートを取得する機能はない。最新数値を作り出さない。
+
+【旅行概要】阪急交通社 9W38UPB／添乗員なし／成田発着／全8日間。以下は変更の可能性がある旅程。
+【1日目 12/19 土】成田16:55 QR809→ドーハ23:40。機中泊。
+【2日目 12/20 日】ドーハ01:10 QR4567（ロイヤル・エア・モロッコ運航）→カサブランカ06:35。英語ドライバーでカサ・ヴォヤジャール駅、列車一等車約4時間でフェズへ。フェズ1泊目。
+【3日目 12/21 月】フェズ半日観光。候補：バブ・ブージュルード、旧市街、ネジャリン噴水、アッタリーン・マドラサ、タンネリ。フェズ2泊目。
+【4日目 12/22 火】フェズ→シャウエン、車約195km・3時間30分。青い旧市街を観光、主に英語ガイド。シャウエン1泊。
+【5日目 12/23 水】シャウエン→車でタンジェ駅→一等車でカサ・ヴォヤジャール乗換→マラケシュ到着・1泊目。タンジェは観光せず乗車駅。マラケシュ到着時間は未確認。
+【6日目 12/24 木】マラケシュ半日観光。候補：バヒア宮殿、クトゥビア・モスク、ジャマ・エル・フナ広場、スーク、サード朝墳墓群。マラケシュ2泊目。
+【7日目 12/25 金】マラケシュから車約250km・3時間でカサブランカ空港。14:30 QR1398→ドーハへ。マラケシュの観光予定なし。
+【8日目 12/26 土】ドーハ00:15着、02:15 QR806発→成田17:55着。
+
+【滞在期間の区別】
+フェズ＝12/20到着、12/21観光、12/22出発＝2泊3日。
+シャウエン＝12/22到着・観光・宿泊、12/23出発＝1泊2日。
+マラケシュ＝12/23到着・1泊目、12/24半日観光・2泊目、12/25出発＝2泊3日。
+マラケシュは5日目から滞在するが「観光の予定」は6日目。単純に「2日いる？」と聞かれたら「2泊3日滞在」と説明する。
+フェズ・シャウエン・マラケシュのホテルはスタンダードクラス、ホテル名未確認。
+【食事】機内食を除き朝食5・昼食1・夕食0。
+【移動】英語ドライバー送迎、鉄道乗車・ホテルチェックインは基本的に各自行う、ポーターサービスなし。
+【注意】最終旅行日程表を優先する。
+\`;
+
+const MODEL='@cf/zai-org/glm-4.7-flash';
+const APPROVED_ORIGIN='https://seiyat0322.github.io';
+const RESPONSE_HEADERS={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'};
+function reply(body,status=200,origin=''){
+  const headers=new Headers(RESPONSE_HEADERS);
+  if(origin===APPROVED_ORIGIN){headers.set('Access-Control-Allow-Origin',APPROVED_ORIGIN);headers.set('Vary','Origin');}
+  return new Response(JSON.stringify(body),{status,headers});
+}
+function extract(result){
+  const content=result?.choices?.[0]?.message?.content??result?.response??result?.result?.response??'';
+  if(typeof content==='string')return content.trim();
+  if(Array.isArray(content))return content.filter(v=>v?.type==='text').map(v=>v.text||'').join('').trim();
+  return '';
+}
+const HTML = \`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モロッコ旅行 AI</title><style>
+*{box-sizing:border-box}body{margin:0;padding:22px 14px;font:15px/1.7 system-ui,sans-serif;background:#f7f2eb;color:#33251b}main{max-width:720px;margin:auto}h1{font-size:22px}#chat{min-height:260px;padding:16px;background:white;border:1px solid #e7d6c5;border-radius:14px;white-space:pre-wrap}.line{margin:0 0 14px}form{display:flex;gap:8px;margin-top:12px}input{min-width:0;flex:1;border:1px solid #c8b6a7;border-radius:10px;padding:12px;font:inherit;font-size:16px}button{background:#875139;color:white;border:0;border-radius:10px;padding:0 14px;font-weight:bold}button:disabled{opacity:.55}
+</style></head><body><main><h1>モロッコ旅行 AI</h1><div id="chat">旅行について質問してください。</div><form id="form"><input id="q" placeholder="シャウエンは何日目？" maxlength="400" required><button id="send">質問する</button></form></main>
+<script>
+const history=[],form=document.getElementById('form'),chat=document.getElementById('chat'),q=document.getElementById('q'),send=document.getElementById('send');let busy=false;
+form.addEventListener('submit',async e=>{e.preventDefault();if(busy||!q.value.trim())return;busy=true;send.disabled=true;const question=q.value.trim();q.value='';if(!history.length)chat.textContent='';function line(t){const p=document.createElement('p');p.className='line';p.textContent=t;chat.append(p);return p;}line('あなた：'+question);const ans=line('AI：回答を作成しています…');try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history:history.slice(-12)})});const data=await r.json();if(!r.ok)throw Error(data.error||'通信に失敗しました');ans.textContent='AI：'+data.answer;history.push({role:'user',content:question},{role:'assistant',content:data.answer});}catch(err){ans.textContent='エラー：'+err.message;}finally{busy=false;send.disabled=false;}});
+<\/script></body></html>\`;
+export default {
+ async fetch(request,env){
+   const url=new URL(request.url),origin=request.headers.get('Origin')||'';
+   if(request.method==='GET'&&url.pathname==='/')return new Response(HTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+   if(url.pathname!=='/chat')return reply({error:'Not found'},404,origin);
+   if(request.method==='OPTIONS'){
+     if(origin!==APPROVED_ORIGIN)return new Response(null,{status:403});
+     return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':APPROVED_ORIGIN,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Max-Age':'600','Vary':'Origin'}});
+   }
+   if(request.method!=='POST')return reply({error:'POSTのみ対応します'},405,origin);
+   // The Worker test page sends no Origin; the GitHub Pages site sends its trusted Origin.
+   if(origin&&origin!==APPROVED_ORIGIN)return reply({error:'許可されていないサイトです'},403,origin);
+   if(!env.AI)return reply({error:'Workers AI bindingのAIが設定されていません'},503,origin);
+   try{
+     if(Number(request.headers.get('Content-Length')||0)>12000)return reply({error:'質問が長すぎます'},413,origin);
+     const input=await request.json();
+     const question=String(input?.question||'').slice(0,400).trim();
+     if(!question)return reply({error:'質問を入力してください'},400,origin);
+     const history=Array.isArray(input.history)?input.history.slice(-12).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,600)})):[];
+     const result=await env.AI.run(MODEL,{messages:[{role:'system',content:FACTS},...history,{role:'user',content:question}],max_completion_tokens:750,temperature:0.25,chat_template_kwargs:{enable_thinking:false}});
+     const answer=extract(result);
+     if(!answer){console.error('Workers AI returned empty content');return reply({error:'AIの回答が空でした。もう一度お試しください。'},502,origin);}
+     return reply({answer},200,origin);
+   }catch(e){console.error('Workers AI request failed',String(e?.message||e));return reply({error:'AIへの接続に失敗しました。少ししてから再度お試しください。'},503,origin);}
+ }
+};
