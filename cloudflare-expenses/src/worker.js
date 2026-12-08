@@ -14,6 +14,8 @@ export default {
   async fetch(request,env){
     const origin=request.headers.get('Origin')||'';
     const url=new URL(request.url);
+    // Public, read-only health endpoint. Never return secrets or expense data.
+    if(request.method==='GET'&&url.pathname==='/health')return respond({ok:true,service:'morocco-expenses-api',version:'2026-12-08-health'},200,origin);
     if(request.method==='OPTIONS'){
       if(origin!==ORIGIN)return new Response(null,{status:403});
       return new Response(null,{status:204,headers:{
