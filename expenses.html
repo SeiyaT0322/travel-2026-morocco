@@ -329,10 +329,15 @@ $('expenseForm').addEventListener('submit',async e=>{
  busy=true;$('submitExpense').disabled=true;
  try{
   const wasEditing=Boolean(editing);
+  const before=wasEditing?null:await api('list');
+  const previousIds=new Set((before?.items||[]).map(x=>String(x.id)));
   await api(wasEditing?'update':'create',payload);
   resetForm();
-  // Reload the cached dashboard data immediately, but never change tabs automatically.
+  // Confirm the actual persisted date, not merely the write response.
   const refreshed=await load();
+  if(!refreshed){showStatus('保存先への送信は完了しましたが、保存結果を確認できません。重複登録を避けるため、再登録せず支出一覧を確認してください。','error');return;}
+  const candidates=items.filter(x=>wasEditing?String(x.id)===String(payload.id):!previousIds.has(String(x.id))&&x.payer===payload.payer&&x.category===payload.category&&x.currency===payload.currency&&num(x.amount)===payload.amount&&String(x.memo||'')===String(payload.memo||''));
+  if(candidates.length!==1||safeDate(candidates[0].date)!==payload.date){showStatus('保存先の日付が入力内容と一致しません。登録済みの可能性があるため、再登録せず支出一覧を確認してください。','error');return;}
   $('successTitle').textContent=wasEditing?'変更を保存しました':'登録が完了しました';
   $('successDescription').textContent=refreshed?'スプレッドシートに保存しました。続けて登録できます。':'保存しましたが、一覧の再読み込みに失敗しました。接続状況を確認してください。';
   $('expenseSuccess').showModal();
