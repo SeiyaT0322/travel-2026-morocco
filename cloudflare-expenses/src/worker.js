@@ -47,10 +47,18 @@ export default {
           redirect:'follow',signal:controller.signal
         });
       }finally{clearTimeout(timer);}
-      if(!response.ok)return respond({ok:false,error:'スプレッドシートへの通信に失敗しました'},502,origin);
+      if(!response.ok){
+        // Show only the upstream HTTP status, never credentials, URLs or response body.
+        const status=response.status;
+        const guidance=status===401||status===403?'GASのデプロイ設定「アクセスできるユーザー：全員」を確認してください。':status===404?'GAS_EXPENSE_URLがウェブアプリの /exec URLか確認してください。':status>=500?'GASまたはGoogle側で一時的なエラーが発生しています。':'GASのURLと公開設定を確認してください。';
+        return respond({ok:false,error:'GASへの通信がHTTP '+status+'で失敗しました。'+guidance},502,origin);
+      }
       const text=await response.text();
       let result;
-      try{result=JSON.parse(text);}catch(_){return respond({ok:false,error:'GASの公開設定またはURLを確認してください'},502,origin);}
+      try{result=JSON.parse(text);}catch(_){
+        const loginPage=/accounts\.google\.com|<title>.*(?:Sign in|ログイン|Authorization)/i.test(text);
+        return respond({ok:false,error:loginPage?'GASがGoogleのログイン画面を返しました。ウェブアプリのアクセス権を「全員」にしてください。':'GASがJSON以外を返しました。ウェブアプリの /exec URLとアクセス設定を確認してください。'},502,origin);
+      }
       return respond(result,result.ok?200:400,origin);
     }catch(_){return respond({ok:false,error:'保存先との通信に失敗しました。再度お試しください'},503,origin);}
   }
