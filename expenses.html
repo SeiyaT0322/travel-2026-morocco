@@ -159,7 +159,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),trip='モロッコ2026';
 const categories=['食事','交通','お土産','チケット','その他','宿泊'];
-let items=[],editing=null,busy=false;
+let items=[],editing=null,busy=false,loadVersion=0;
 const currency=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0});
 function dateLocal(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>parts.find(p=>p.type===t)?.value||'';return get('year')+'-'+get('month')+'-'+get('day');}
 function placeSettings(connected){
@@ -276,7 +276,7 @@ function renderEntries(rows){
  const tr=document.createElement('tr');
  for(const value of [safeDate(item.date)||'日付未設定（編集してください）',item.payer,item.category,num(item.amount).toLocaleString('ja-JP')+' '+item.currency,yen(item.yen),item.memo||'—']){const td=document.createElement('td');td.textContent=String(value);if(String(value)===yen(item.yen))td.className='amountCell';if(String(value).startsWith('日付未設定'))td.className='invalidDate';tr.append(td);}
  const action=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='編集';edit.setAttribute('aria-label','支出を編集');edit.addEventListener('click',()=>fillEdit(item));
- const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='削除';del.setAttribute('aria-label','支出を削除');del.addEventListener('click',async()=>{if(!confirm('この支出を削除しますか？\\nスプレッドシートには履歴が残ります。'))return;try{del.disabled=true;await api('delete',{id:item.id});showStatus('支出を削除しました。','ok');await load();}catch(e){showStatus(e.message,'error');del.disabled=false;}});
+ const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='削除';del.setAttribute('aria-label','支出を削除');del.addEventListener('click',async()=>{if(!confirm('この支出を削除しますか？\\nスプレッドシートには履歴が残ります。'))return;if(busy)return;busy=true;try{del.disabled=true;const result=await api('delete',{id:item.id});if(!result.item||String(result.item.id)!==String(item.id)||result.item.status!=='削除')throw Error('削除結果を確認できません。支出一覧を再読み込みしてください。');++loadVersion;items=items.filter(x=>String(x.id)!==String(item.id));showCompletion('削除が完了しました','支出を集計対象から除外しました。',true);render();showStatus('','ok');}catch(e){showStatus(e.message,'error');del.disabled=false;}finally{busy=false;}});
  action.append(edit,document.createTextNode(' '),del);tr.append(action);body.append(tr);
  }table.append(body);scroll.append(table);root.append(scroll);
 }
@@ -305,19 +305,21 @@ function render(){
 
 }
 
+function showCompletion(title,description,deletion){$('successTitle').textContent=title;$('successDescription').textContent=description;$('continueRegister').hidden=deletion;$('viewAfterSave').textContent=deletion?'閉じる':'支出を確認する';$('expenseSuccess').showModal();}
 async function load(){
+ const version=++loadVersion;
  try{
-  const result=await api('list');items=(result.items||[]).map(x=>({...x,payer:x.payer==='本人'?'誠也':x.payer==='同行者'?'ひなの':x.payer}));render();
+  const result=await api('list');if(version!==loadVersion)return false;items=(result.items||[]).map(x=>({...x,payer:x.payer==='本人'?'誠也':x.payer==='同行者'?'ひなの':x.payer}));render();
   showStatus('','ok');$('settings').open=false;return true;
  }catch(err){
-  showStatus('接続できません：'+err.message,'error');$('settings').open=true;return false;
+  if(version!==loadVersion)return false;showStatus('接続できません：'+err.message,'error');$('settings').open=true;return false;
  }
 }
 $('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
 $('spendDate').value=dateLocal();syncSpendDate();
 $('tabRegister').addEventListener('click',()=>setTab('register'));$('tabOverview').addEventListener('click',()=>setTab('overview'));
 $('connect').addEventListener('click',async()=>{try{const {url,key}=config();localStorage.setItem('morocco-expense-endpoint',url);sessionStorage.setItem('morocco-expense-key',key);await load();}catch(e){showStatus(e.message,'error');}});
-$('disconnect').addEventListener('click',()=>{$('accessKey').value='';sessionStorage.removeItem('morocco-expense-key');items=[];render();showStatus('ログアウトしました。再利用するにはアクセスキーを入力してください。');$('settings').open=true;});
+$('disconnect').addEventListener('click',()=>{++loadVersion;$('accessKey').value='';sessionStorage.removeItem('morocco-expense-key');items=[];render();showStatus('ログアウトしました。再利用するにはアクセスキーを入力してください。');$('settings').open=true;});
 $('reload').addEventListener('click',load);$('cancelEdit').addEventListener('click',resetForm);
 $('currency').addEventListener('change',()=>{$('rateHint').textContent=$('currency').value==='MAD'?'MADは登録時の参考為替レートを自動取得・固定保存します。':'日本円の支出は為替換算せず、そのまま集計します。';});
 $('expenseForm').addEventListener('submit',async e=>{
@@ -329,23 +331,20 @@ $('expenseForm').addEventListener('submit',async e=>{
  busy=true;$('submitExpense').disabled=true;
  try{
   const wasEditing=Boolean(editing);
-  const before=wasEditing?null:await api('list');
-  const previousIds=new Set((before?.items||[]).map(x=>String(x.id)));
-  await api(wasEditing?'update':'create',payload);
+  const result=await api(wasEditing?'update':'create',payload);
+  const saved=result.item;
+  if(!saved||!saved.id||safeDate(saved.date)!==payload.date||(wasEditing&&String(saved.id)!==String(payload.id))){showStatus('保存先の日付を確認できません。重複登録を避けるため、再登録せず支出一覧を確認してください。','error');return;}
+  ++loadVersion;
+  items=[saved,...items.filter(x=>String(x.id)!==String(saved.id))];
   resetForm();
-  // Confirm the actual persisted date, not merely the write response.
-  const refreshed=await load();
-  if(!refreshed){showStatus('保存先への送信は完了しましたが、保存結果を確認できません。重複登録を避けるため、再登録せず支出一覧を確認してください。','error');return;}
-  const candidates=items.filter(x=>wasEditing?String(x.id)===String(payload.id):!previousIds.has(String(x.id))&&x.payer===payload.payer&&x.category===payload.category&&x.currency===payload.currency&&num(x.amount)===payload.amount&&String(x.memo||'')===String(payload.memo||''));
-  if(candidates.length!==1||safeDate(candidates[0].date)!==payload.date){showStatus('保存先の日付が入力内容と一致しません。登録済みの可能性があるため、再登録せず支出一覧を確認してください。','error');return;}
-  $('successTitle').textContent=wasEditing?'変更を保存しました':'登録が完了しました';
-  $('successDescription').textContent=refreshed?'スプレッドシートに保存しました。続けて登録できます。':'保存しましたが、一覧の再読み込みに失敗しました。接続状況を確認してください。';
-  $('expenseSuccess').showModal();
+  showCompletion(wasEditing?'編集が完了しました':'登録が完了しました','支出をスプレッドシートに保存しました。',false);
+  render();
+  showStatus('','ok');
  }catch(err){showStatus('保存できません：'+err.message,'error');}finally{busy=false;$('submitExpense').disabled=false;}
 });
 
 $('continueRegister').addEventListener('click',()=>{$('expenseSuccess').close();$('payerSeiya').focus();});
-$('viewAfterSave').addEventListener('click',()=>{$('expenseSuccess').close();setTab('overview');});
+$('viewAfterSave').addEventListener('click',()=>{const deletion=$('continueRegister').hidden;$('expenseSuccess').close();if(!deletion)setTab('overview');});
 if($('endpoint').value&&$('accessKey').value){load();}else{showStatus('初回設定が必要です。下の「接続設定・利用者の認証」を開いてWorkerのURLとアクセスキーを入力してください。');$('settings').open=true;}
 if(location.hash==='#overview')setTab('overview');
 })();
