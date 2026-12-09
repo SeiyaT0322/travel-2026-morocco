@@ -60,7 +60,7 @@ function render(){
    const top=(begin-startHour*60)*slot/60,high=Math.max(19,(finish-begin)*slot/60);
    const block=document.createElement('div');block.className='calendarEvent';
    block.style.top=top+'px';block.style.height=high+'px';block.style.background=color[item.kind];
-   const kindName=names[item.kind];const short=clock(a)+' '+kindName+'｜'+item.title;
+   const kindName=names[item.kind];const clippedStart=(a-start)<startHour*3600000;const short=(clippedStart?'継続中':clock(a))+' '+kindName+'｜'+item.title;
    block.textContent=short;block.title=kindName+'｜'+item.title+'｜'+clock(item.start)+'〜'+clock(item.end)+'（'+(tz?'日本':'モロッコ')+'時間）\n'+item.detail+(item.firm?'':'\n※終了時間などは目安');
    block.setAttribute('aria-label',block.title);day.append(block);
   }
