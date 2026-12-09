@@ -68,17 +68,28 @@
 .tableEmpty{padding:15px;color:var(--muted);font-size:13px}
 @media(max-width:750px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.donutRow{grid-template-columns:minmax(120px,180px) 1fr}}
 @media(max-width:520px){.heading h1{font-size:30px}.formGrid{grid-template-columns:1fr}.categoryChoices{grid-template-columns:repeat(3,minmax(0,1fr))}.donutRow{grid-template-columns:1fr}.donut{max-width:190px}.metric{padding:12px}.metric strong{font-size:21px}.filters{grid-template-columns:1fr 1fr}.filters .primary{grid-column:1/-1}.tableScroll{margin:0 -5px}}
+
+/* Interaction refinements */
+#connectionStatus[hidden]{display:none!important}
+#settings{margin-top:14px;margin-bottom:26px}
+#settings summary{font-size:12px;color:var(--muted)}
+#settings .card{margin-top:10px}
+.inline{grid-template-columns:minmax(0,1fr) 190px}
+@media(max-width:520px){.inline{grid-template-columns:minmax(0,1fr) 155px}}
+.successDialog{border:1px solid var(--line);border-radius:20px;padding:28px 25px;max-width:min(92vw,420px);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 70px #302b2740;text-align:center}
+.successDialog::backdrop{background:#20191588}
+.successDialog h2{margin:11px 0 5px;font-size:22px;font-weight:800}
+.successDialog p{font-size:14px;line-height:1.7;color:var(--muted);margin:0 0 22px}
+.successMark{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;margin:auto;background:#e5f3e9;color:#2c6b40;font-size:30px;font-weight:800}
+.successActions{display:flex;flex-direction:column;gap:10px}
+.successActions button{width:100%;min-height:44px}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
-<div class="heading"><h1>旅の支出管理</h1><p>使った金額を記録して、日本円で振り返る。</p></div>
+<div class="heading"><h1>旅の支出管理</h1></div>
 <div class="tabs" role="tablist"><button id="tabRegister" type="button" role="tab" aria-selected="true">支出を登録</button><button id="tabOverview" type="button" role="tab" aria-selected="false">支出を確認</button></div>
 <div id="connectionStatus" class="status" role="status">接続設定を確認しています。</div>
-<details id="settings"><summary>接続設定・利用者の認証</summary><div class="card">
-<div class="field"><label for="endpoint">支出管理WorkerのURL</label><input id="endpoint" type="url" placeholder="https://morocco-expenses-api.○○.workers.dev"><p class="hint">Cloudflareで支出管理用Workerを作成後、URLを入力してください。URLのみ端末に保存されます。</p></div>
-<div class="field"><label for="accessKey">アクセスキー（支出管理専用）</label><input id="accessKey" type="password" autocomplete="off" placeholder="Cloudflareに設定したアクセスキー"><p class="hint">秘密のキーはこのタブを開いている間だけ端末に保持します。GitHubには保存しません。</p></div>
-<div class="actions"><button class="primary" id="connect" type="button">接続して一覧を読み込む</button><button class="secondary" id="disconnect" type="button">ログアウト</button></div>
-</div></details>
+
 <section id="registerPanel" class="card" aria-label="支出登録">
 <h2 id="formTitle">新しい支出を登録</h2>
 <form id="expenseForm">
@@ -114,7 +125,13 @@
 <div class="card"><h2>日別の支出推移</h2><div id="dailyStats" class="empty">まだ支出はありません。</div></div>
 <div class="card"><div class="sectionHeading"><h2>登録一覧</h2><span class="hint">スプレッドシートのデータを表示</span></div><p class="hint">編集・削除できます。削除済みの支出は集計に含まれません。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
 </section>
+<details id="settings"><summary>接続設定・利用者の認証</summary><div class="card">
+<div class="field"><label for="endpoint">支出管理WorkerのURL</label><input id="endpoint" type="url" placeholder="https://morocco-expenses-api.○○.workers.dev"><p class="hint">Cloudflareで支出管理用Workerを作成後、URLを入力してください。URLのみ端末に保存されます。</p></div>
+<div class="field"><label for="accessKey">アクセスキー（支出管理専用）</label><input id="accessKey" type="password" autocomplete="off" placeholder="Cloudflareに設定したアクセスキー"><p class="hint">秘密のキーはこのタブを開いている間だけ端末に保持します。GitHubには保存しません。</p></div>
+<div class="actions"><button class="primary" id="connect" type="button">接続して一覧を読み込む</button><button class="secondary" id="disconnect" type="button">ログアウト</button></div>
+</div></details>
 <p class="footer">円換算は参考レートです。実際のカード利用明細と差が生じる場合があります。</p>
+<dialog id="expenseSuccess" class="successDialog" aria-labelledby="successTitle" aria-describedby="successDescription"><div class="successMark" aria-hidden="true">✓</div><h2 id="successTitle">登録が完了しました</h2><p id="successDescription">支出をスプレッドシートに保存しました。</p><div class="successActions"><button class="primary" id="continueRegister" type="button">続けて登録する</button><button class="secondary" id="viewAfterSave" type="button">支出を確認する</button></div></dialog>
 </main>
 <script>
 (()=>{'use strict';
@@ -123,7 +140,7 @@ const categories=['食事','交通','お土産','チケット','その他','宿�
 let items=[],editing=null,busy=false;
 const currency=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0});
 function dateLocal(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>parts.find(p=>p.type===t)?.value||'';return get('year')+'-'+get('month')+'-'+get('day');}
-function showStatus(s,type=''){const el=$('connectionStatus');el.textContent=s;el.className='status '+type;}
+function showStatus(s,type=''){const el=$('connectionStatus');if(type==='ok'){el.textContent='';el.hidden=true;return;}el.hidden=false;el.textContent=s;el.className='status '+type;}
 function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');const key=$('accessKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url))throw Error('接続先はCloudflare Workersの https://...workers.dev URLを指定してください');if(!key)throw Error('アクセスキーを入力してください');return {url,key};}
 async function api(action,payload={}){
  const {url,key}=config();
@@ -215,7 +232,14 @@ function render(){
  for(const name of names){const opt=document.createElement('option');opt.value=name;datalist.append(opt);}
 }
 
-async function load(){try{const result=await api('list');items=result.items||[];render();showStatus('スプレッドシートと接続中です。支出を登録・確認できます。','ok');$('settings').open=false;}catch(err){showStatus('接続できません：'+err.message,'error');$('settings').open=true;}}
+async function load(){
+ try{
+  const result=await api('list');items=result.items||[];render();
+  showStatus('','ok');$('settings').open=false;return true;
+ }catch(err){
+  showStatus('接続できません：'+err.message,'error');$('settings').open=true;return false;
+ }
+}
 $('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
 $('spendDate').value=dateLocal();
 $('tabRegister').addEventListener('click',()=>setTab('register'));$('tabOverview').addEventListener('click',()=>setTab('overview'));
@@ -229,8 +253,20 @@ $('expenseForm').addEventListener('submit',async e=>{
  if(!payload.payer||!payload.amount||payload.amount<=0){showStatus('支払者と正しい金額を入力してください。','error');return;}
  if(editing)payload.id=editing;
  busy=true;$('submitExpense').disabled=true;
- try{await api(editing?'update':'create',payload);resetForm();showStatus('スプレッドシートに保存しました。','ok');await load();setTab('overview');}catch(err){showStatus('保存できません：'+err.message,'error');}finally{busy=false;$('submitExpense').disabled=false;}
+ try{
+  const wasEditing=Boolean(editing);
+  await api(wasEditing?'update':'create',payload);
+  resetForm();
+  // Reload the cached dashboard data immediately, but never change tabs automatically.
+  const refreshed=await load();
+  $('successTitle').textContent=wasEditing?'変更を保存しました':'登録が完了しました';
+  $('successDescription').textContent=refreshed?'スプレッドシートに保存しました。続けて登録できます。':'保存しましたが、一覧の再読み込みに失敗しました。接続状況を確認してください。';
+  $('expenseSuccess').showModal();
+ }catch(err){showStatus('保存できません：'+err.message,'error');}finally{busy=false;$('submitExpense').disabled=false;}
 });
+
+$('continueRegister').addEventListener('click',()=>{$('expenseSuccess').close();$('payer').focus();});
+$('viewAfterSave').addEventListener('click',()=>{$('expenseSuccess').close();setTab('overview');});
 if($('endpoint').value&&$('accessKey').value){load();}else{showStatus('初回設定が必要です。下の「接続設定・利用者の認証」を開いてWorkerのURLとアクセスキーを入力してください。');$('settings').open=true;}
 if(location.hash==='#overview')setTab('overview');
 })();
