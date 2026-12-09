@@ -32,7 +32,7 @@ function iso(day,time){const [mm,dd]=day.replace('12/','12/').split('/').map(Num
 function absolute(day,time){if(time.includes(' ')){const [d,t]=time.split(' ');return new Date(iso(d,t)).getTime()}return new Date(iso(day,time)).getTime();}
 const rows=e.map(([day,from,to,kind,title,detail,firm])=>({start:absolute(day,from),end:absolute(day,to),kind,title,detail,firm}));
 let timezone='Africa/Casablanca';
-function dayStr(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms)).replaceAll('/','-');}
+function dayStr(ms){const p=new Intl.DateTimeFormat('en-US',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));const get=t=>p.find(x=>x.type===t)?.value;return get('year')+'-'+get('month')+'-'+get('day');}
 function parts(ms){const f=new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));const x=t=>Number(f.find(p=>p.type===t)?.value||0);return x('hour')*60+x('minute');}
 function clock(ms){return new Intl.DateTimeFormat('ja-JP',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms));}
 const height=576,slot=24;
@@ -43,7 +43,7 @@ function render(){
  head.append(label);
  const tz=timezone==='Asia/Tokyo';
  const first=new Date(tz?'2026-12-19T00:00:00+09:00':'2026-12-19T00:00:00+01:00');
- const displayDates=Array.from({length:tz?9:8},(_,i)=>{const d=new Date(first.getTime()+i*86400000);return dayStr(d.getTime())});
+ const displayDates=Array.from({length:8},(_,i)=>{const d=new Date(first.getTime()+i*86400000);return dayStr(d.getTime())});
  for(const d of displayDates){const x=document.createElement('div');x.className='calendarDayHead';x.textContent=d.slice(5).replace('-','/')+' '+['日','月','火','水','木','金','土'][new Date(d+'T12:00:00Z').getUTCDay()];head.append(x)}
  root.append(head);
  const grid=document.createElement('div');grid.className='calendarBody';grid.style.gridTemplateColumns='55px repeat('+displayDates.length+',minmax(132px,1fr))';
@@ -65,7 +65,7 @@ function render(){
  }
  root.append(grid);
  buttons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.tz==='JP')===tz)));
- document.getElementById('calendarTimeNote').textContent=tz?'日本時間（JST）で表示中。帰国日の分を含むため9列表示します。':'モロッコ時間（12月はJSTより8時間遅い）で表示中。成田・ドーハの便も換算しています。';
+ document.getElementById('calendarTimeNote').textContent=tz?'日本時間（JST）で表示中。現地時間に対して8時間進みます。':'モロッコ時間（12月はJSTより8時間遅い）で表示中。成田・ドーハの便も換算しています。';
 }
 buttons.forEach(b=>b.addEventListener('click',()=>{timezone=b.dataset.tz==='JP'?'Asia/Tokyo':'Africa/Casablanca';render()}));
 render();
