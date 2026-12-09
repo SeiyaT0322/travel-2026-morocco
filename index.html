@@ -375,7 +375,7 @@ safely(function(){
 
 safely(function(){
  const tasks=['12/24の自由時間・ガイド終了時刻を確認','マジョレル庭園の時間指定予約を検討','ハマム体験の予約・男女同時利用を確認','12/24のレストランを予約するか決める','eSIM・オフライン地図・海外カード設定を準備','旅行保険・パスポート・搭乗書類を確認','防寒・雨具・歩きやすい靴・お土産スペースを準備'];
- let done=[];try{const saved=JSON.parse(localStorage.getItem('moroccoChecksV3')||'[]');if(Array.isArray(saved))done=saved.filter(Number.isInteger).filter(i=>i>=3).map(i=>i-3)}catch(e){}
+ let done=[];try{const current=localStorage.getItem('moroccoChecksV3');const legacy=current===null;const saved=JSON.parse(legacy?(localStorage.getItem('moroccoChecksV2')||'[]'):current);if(Array.isArray(saved))done=saved.filter(Number.isInteger).filter(i=>legacy?i>=3:true).map(i=>legacy?i-3:i)}catch(e){}
  const box=el('checks');if(!box)return;
  const savedNote=document.createElement('p');savedNote.className='muted';savedNote.id='checkSaveStatus';savedNote.setAttribute('role','status');savedNote.style.fontSize='12px';box.after(savedNote);
  function update(){const n=all('input:checked',box).length;el('progressText').textContent=n+' / '+tasks.length+' 完了';el('progressBar').style.width=100*n/tasks.length+'%';try{localStorage.setItem('moroccoChecksV2',JSON.stringify(all('input',box).flatMap(function(x,i){return x.checked?[i]:[]})));savedNote.textContent='この端末・ブラウザに保存済み。再読み込みしても保持されます。'}catch(e){savedNote.textContent='このブラウザでは保存できません。通常モードで開き直してください。'}}
