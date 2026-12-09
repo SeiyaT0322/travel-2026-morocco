@@ -4,6 +4,70 @@
 <style>
 :root{--ink:#302b27;--muted:#76695f;--line:#e5d8c8;--bg:#f7f1e9;--paper:#fffdf9;--accent:#835039;--red:#a83d38}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--accent)}.wrap{width:min(100% - 28px,850px);margin:auto}.top{padding:17px 0;background:var(--paper);border-bottom:1px solid var(--line)}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-family:Georgia,serif;letter-spacing:.16em;font-weight:bold;font-size:14px}.link{font-size:13px;white-space:nowrap}.heading{padding:26px 0 16px}.heading h1{font-family:Georgia,"Yu Mincho",serif;font-size:clamp(26px,6vw,34px);margin:0 0 4px}.heading p{color:var(--muted);font-size:13px;margin:0}.tabs{display:flex;gap:9px;padding:0 0 18px}.tabs button{flex:1;border-radius:12px;padding:11px 8px;border:1px solid var(--line);background:var(--paper);color:var(--accent);font-weight:bold}.tabs button[aria-selected=true]{background:var(--accent);color:white}.card{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:22px;margin:0 0 20px;box-shadow:0 5px 18px #674b2910}.card h2{font-size:19px;margin:0 0 14px}.field{margin-bottom:17px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid #cbb9a9;border-radius:10px;background:white;color:#302b27;font-size:16px;min-width:0}.field textarea{resize:vertical;min-height:75px}.inline{display:grid;grid-template-columns:1fr 130px;gap:9px}.primary{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:13px 18px;font-weight:bold}.secondary{color:var(--accent);border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 13px}.danger{color:var(--red);border:1px solid #d8b5b2;background:transparent;border-radius:10px;padding:8px 12px}.actions{display:flex;gap:10px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin:4px 0}.status{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#f6f0e8;margin-bottom:18px;white-space:pre-wrap;font-size:13px}.status.error{border-color:#dfa7a3;background:#fff0ef;color:#8a2925}.status.ok{background:#edf6ef;border-color:#b1d0b7;color:#285d37}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:19px}.metric{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px}.metric small{color:var(--muted);display:block}.metric strong{display:block;font:700 25px/1.5 system-ui,sans-serif}.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:18px}.breakdown h3{font-size:15px;margin:0 0 8px}.summaryRow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.expenseItem{padding:14px 0;border-bottom:1px solid var(--line)}.expenseItem h3{font-size:16px;margin:0 0 3px}.expenseItem p{font-size:12px;color:var(--muted);margin:0 0 6px}.expenseItem .amount{font-weight:bold;color:var(--accent)}.expenseItem .actions{margin-top:10px}.empty{color:var(--muted);font-size:13px;padding:18px 0}details{margin:0 0 22px}details summary{cursor:pointer;font-size:13px;font-weight:bold}details .card{margin-top:8px}.footer{padding:12px 0 45px;text-align:center;color:var(--muted);font-size:11px}[hidden]{display:none!important}@media(max-width:520px){.card{padding:16px}.breakdown{grid-template-columns:1fr}.inline{grid-template-columns:1fr 110px}.metric strong{font-size:21px}}
+
+/* Dashboard refresh: accessible, readable and responsive */
+:root{--strong:#422c22;--soft:#f1e3d3;--muted:#685a50}
+.wrap{width:min(100% - 28px,1120px)}
+.heading{position:relative;padding:29px 0 18px}
+.heading h1{font-size:clamp(29px,5vw,40px);font-weight:800;color:var(--strong)}
+.heading p{font-size:14px;font-weight:550}
+.tabs button{font-size:15px;min-height:50px}
+.card{box-shadow:0 5px 22px #674b2910}
+.card h2{color:var(--strong);font-weight:800}
+.field label{font-size:14px;font-weight:750}
+.field input,.field textarea,.field select{border-color:#b9a18f}
+.field .hint,.hint{font-size:12px;font-weight:550}
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.formGrid .field{min-width:0}
+.formGrid .wide{grid-column:1/-1}
+.categoryChoices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.srCategory{position:absolute;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0!important}.categoryChoice{display:flex;gap:5px;align-items:center;justify-content:center;text-align:center;border:1px solid #cfbcae;border-radius:10px;padding:11px 5px;background:#fff;color:#382d27;font-size:13px;font-weight:750;cursor:pointer}
+.categoryChoice[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.categoryChoice:focus-visible{outline:3px solid #a77756;outline-offset:2px}
+.categoryChoice .symbol{font-size:17px}
+.formActions{justify-content:center}
+.formActions .primary{min-width:min(100%,310px)}
+.latestExpenses{margin-top:10px}
+.sectionHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sectionHeading h2{margin:0}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.filters .field{margin:0}
+.filters label{font-size:12px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{padding:16px;box-shadow:0 4px 14px #674b290c}
+.metric small{font-size:12px;font-weight:750;color:#5b4d44}
+.metric strong{font-size:clamp(19px,2.7vw,31px);color:var(--strong);line-height:1.6}
+.metric em{font-style:normal;font-size:11px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartCard{margin-bottom:18px}
+.donutRow{display:grid;grid-template-columns:minmax(140px,210px) 1fr;align-items:center;gap:18px}
+.donut{width:min(100%,205px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#e8ddd2;margin:auto}
+.donutInner{width:61%;aspect-ratio:1;border-radius:50%;background:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 0 0 2px #ffffff50}
+.donutInner small{font-size:12px;color:var(--muted);font-weight:700}
+.donutInner strong{font-size:clamp(14px,2.5vw,22px);color:var(--strong)}
+.chartLegend .summaryRow{gap:8px;align-items:center}
+.chartLegend .summaryRow span:first-child{display:flex;align-items:center;gap:7px}
+.legendDot{display:inline-block;width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.barRow{display:grid;grid-template-columns:minmax(75px,110px) 1fr auto;gap:9px;align-items:center;margin:13px 0;font-size:13px;font-weight:650}
+.barTrack{height:13px;border-radius:20px;background:#f0e8e1;overflow:hidden}
+.barFill{height:100%;background:linear-gradient(90deg,#d9a888,#875039);border-radius:20px}
+.barRow strong{font-size:12px;min-width:65px;text-align:right}
+.dailyBars{display:flex;gap:8px;align-items:flex-end;min-height:180px;overflow:auto;padding:14px 0 0}
+.dailyCol{flex:1 0 38px;min-width:38px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.dailyCol .bar{width:min(80%,44px);background:#a96e4e;border-radius:6px 6px 2px 2px;min-height:2px}
+.dailyCol .date{font-size:11px;font-weight:650;color:var(--muted)}
+.dailyCol .sum{font-size:10px;white-space:nowrap}
+.entryTable{width:100%;border-collapse:collapse;font-size:13px}
+.entryTable th{text-align:left;background:#f1e5d8;padding:9px;font-weight:800;color:#50382c}
+.entryTable td{border-bottom:1px solid var(--line);padding:10px 9px;vertical-align:middle}
+.entryTable td:last-child{white-space:nowrap}
+.entryTable .secondary,.entryTable .danger{padding:6px 8px;font-size:12px}
+.tableScroll{overflow-x:auto}
+.entryTable th,.entryTable td{min-width:72px}
+.entryTable .amountCell{font-weight:800;color:var(--accent)}
+.tableEmpty{padding:15px;color:var(--muted);font-size:13px}
+@media(max-width:750px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.donutRow{grid-template-columns:minmax(120px,180px) 1fr}}
+@media(max-width:520px){.heading h1{font-size:30px}.formGrid{grid-template-columns:1fr}.categoryChoices{grid-template-columns:repeat(3,minmax(0,1fr))}.donutRow{grid-template-columns:1fr}.donut{max-width:190px}.metric{padding:12px}.metric strong{font-size:21px}.filters{grid-template-columns:1fr 1fr}.filters .primary{grid-column:1/-1}.tableScroll{margin:0 -5px}}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
@@ -18,18 +82,37 @@
 <section id="registerPanel" class="card" aria-label="支出登録">
 <h2 id="formTitle">新しい支出を登録</h2>
 <form id="expenseForm">
-<div class="field"><label for="payer">支払者 *</label><input id="payer" list="payerList" placeholder="例：本人、同行者、友人A" required maxlength="80"><datalist id="payerList"><option value="本人"></option><option value="同行者"></option></datalist></div>
-<div class="field"><label for="spendDate">支払日 *</label><input id="spendDate" type="date" required></div>
-<div class="field"><label for="category">費目 *</label><select id="category" required><option>食事</option><option>交通</option><option>お土産</option><option>チケット</option><option>その他</option><option>宿泊</option></select></div>
-<div class="field"><label for="amount">支出額 *</label><div class="inline"><input id="amount" type="number" step="0.01" min="0.01" required placeholder="金額を入力"><select id="currency"><option value="MAD">MAD（現地通貨）</option><option value="JPY">JPY（日本円）</option></select></div><p class="hint" id="rateHint">MADは登録時の参考為替レートを自動取得・固定保存します。</p></div>
-<div class="field"><label for="memo">メモ（任意）</label><textarea id="memo" maxlength="400" placeholder="例：シャウエンで昼食"></textarea></div>
-<div class="actions"><button id="submitExpense" class="primary" type="submit">支出を登録する</button><button id="cancelEdit" class="secondary" type="button" hidden>編集をキャンセル</button></div>
+<div class="formGrid">
+<div class="field"><label for="payer">支払者 *</label><input id="payer" list="payerList" placeholder="例：本人、同行者" required maxlength="80"><datalist id="payerList"><option value="本人"></option><option value="同行者"></option></datalist></div>
+<div class="field"><label for="spendDate">日付 *</label><input id="spendDate" type="date" required></div>
+<div class="field wide"><label for="category">費目 *</label><select id="category" required class="srCategory"><option>食事</option><option>交通</option><option>お土産</option><option>チケット</option><option>その他</option><option>宿泊</option></select>
+<div id="categoryChoices" class="categoryChoices" aria-label="費目を選ぶ">
+<button type="button" class="categoryChoice" data-category="食事"><span class="symbol" aria-hidden="true">🍽</span> 食事</button><button type="button" class="categoryChoice" data-category="交通"><span class="symbol" aria-hidden="true">🚕</span> 交通</button><button type="button" class="categoryChoice" data-category="お土産"><span class="symbol" aria-hidden="true">🛍</span> お土産</button><button type="button" class="categoryChoice" data-category="チケット"><span class="symbol" aria-hidden="true">🎟</span> チケット</button><button type="button" class="categoryChoice" data-category="宿泊"><span class="symbol" aria-hidden="true">🏨</span> 宿泊</button><button type="button" class="categoryChoice" data-category="その他"><span class="symbol" aria-hidden="true">⋯</span> その他</button>
+</div></div>
+<div class="field wide"><label for="amount">金額 *</label><div class="inline"><input id="amount" type="number" step="0.01" min="0.01" required placeholder="例：250"><select id="currency"><option value="MAD">MAD（現地通貨）</option><option value="JPY">JPY（日本円）</option></select></div><p class="hint" id="rateHint">MADは登録時の参考為替レートを自動取得・固定保存します。</p></div>
+<div class="field wide"><label for="memo">メモ（任意）</label><textarea id="memo" maxlength="400" placeholder="例：ランチ、タクシー、スークでのお土産"></textarea></div>
+</div><div class="actions formActions"><button id="submitExpense" class="primary" type="submit">支出を登録する</button><button id="cancelEdit" class="secondary" type="button" hidden>編集をキャンセル</button></div>
 </form>
 </section>
 <section id="overviewPanel" hidden>
-<div class="metrics"><div class="metric"><small>合計支出（円換算）</small><strong id="totalYen">¥0</strong></div><div class="metric"><small>登録件数</small><strong id="totalCount">0件</strong></div></div>
-<div class="card"><div class="breakdown"><div><h3>支払者別</h3><div id="payerStats" class="empty">まだ支出はありません。</div></div><div><h3>費目別</h3><div id="categoryStats" class="empty">まだ支出はありません。</div></div></div></div>
-<div class="card"><div class="toprow"><h2>支出一覧</h2><button class="secondary" type="button" id="reload">再読み込み</button></div><p class="hint">編集・削除ができます。削除済みの支出は集計対象外です。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
+<div class="card"><div class="sectionHeading"><h2>集計条件</h2><button class="secondary" type="button" id="reload">↻ スプシから再読み込み</button></div><div class="filters">
+<div class="field"><label for="filterPeriod">期間</label><select id="filterPeriod"><option value="all">全期間</option><option value="today">今日</option><option value="trip">旅行期間（12/19〜26）</option></select></div>
+<div class="field"><label for="filterPayer">支払者</label><select id="filterPayer"><option value="all">全員</option></select></div>
+<div class="field"><label for="filterCategory">費目</label><select id="filterCategory"><option value="all">すべて</option></select></div>
+<button class="secondary" id="clearFilters" type="button">絞り込み解除</button>
+</div></div>
+<div class="metrics">
+<div class="metric"><small>合計支出</small><strong id="totalYen">¥0</strong><em>円換算（参考レート）</em></div>
+<div class="metric"><small>登録件数</small><strong id="totalCount">0件</strong><em>条件に一致した支出</em></div>
+<div class="metric"><small>現地通貨での支出</small><strong id="totalMad">0 MAD</strong><em>MAD決済分のみ</em></div>
+<div class="metric"><small>今日の支出</small><strong id="todayYen">¥0</strong><em>モロッコ現地の日付</em></div>
+</div>
+<div class="charts">
+<div class="card chartCard"><h2>費目別の内訳</h2><div class="donutRow"><div id="categoryDonut" class="donut" role="img" aria-label="費目別支出割合"><div class="donutInner"><small>合計</small><strong id="donutTotal">¥0</strong></div></div><div id="categoryStats" class="chartLegend empty">まだ支出はありません。</div></div></div>
+<div class="card chartCard"><h2>支払者別</h2><div id="payerStats" class="empty">まだ支出はありません。</div></div>
+</div>
+<div class="card"><h2>日別の支出推移</h2><div id="dailyStats" class="empty">まだ支出はありません。</div></div>
+<div class="card"><div class="sectionHeading"><h2>登録一覧</h2><span class="hint">スプレッドシートのデータを表示</span></div><p class="hint">編集・削除できます。削除済みの支出は集計に含まれません。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
 </section>
 <p class="footer">円換算は参考レートです。実際のカード利用明細と差が生じる場合があります。</p>
 </main>
@@ -49,30 +132,89 @@ async function api(action,payload={}){
  if(!res.ok||!obj.ok)throw Error(obj.error||'保存処理に失敗しました');
  return obj;
 }
-function setTab(t){const overview=t==='overview';$('registerPanel').hidden=overview;$('overviewPanel').hidden=!overview;$('tabRegister').setAttribute('aria-selected',String(!overview));$('tabOverview').setAttribute('aria-selected',String(overview));location.hash=overview?'overview':'register';if(overview&&$('accessKey').value)load();}
+function setTab(t){const overview=t==='overview';$('registerPanel').hidden=overview;$('overviewPanel').hidden=!overview;$('tabRegister').setAttribute('aria-selected',String(!overview));$('tabOverview').setAttribute('aria-selected',String(overview));location.hash=overview?'overview':'register';if(overview&&$('accessKey').value)load();else if(overview)render();}
 function safeDate(v){return typeof v==='string'?v.slice(0,10):'';}
-function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';$('currency').value='MAD';}
-function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;$('currency').value=item.currency;$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
+function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';$('currency').value='MAD';syncCategory();}
+function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;$('currency').value=item.currency;$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
 function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
 function yen(v){return currency.format(Math.round(num(v)));}
 function renderStats(parent,values){parent.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);if(!rows.length){parent.textContent='まだ支出はありません。';return;}for(const [label,value] of rows){const row=document.createElement('div');row.className='summaryRow';const left=document.createElement('span'),right=document.createElement('strong');left.textContent=label;right.textContent=yen(value);row.append(left,right);parent.append(row);}}
-function render(){
- $('totalYen').textContent=yen(items.reduce((s,x)=>s+num(x.yen),0));$('totalCount').textContent=items.length+'件';
- const payers={},cats={};for(const x of items){payers[x.payer]=(payers[x.payer]||0)+num(x.yen);cats[x.category]=(cats[x.category]||0)+num(x.yen);}
- renderStats($('payerStats'),payers);renderStats($('categoryStats'),cats);
- const datalist=$('payerList');datalist.replaceChildren();const names=new Set(['本人','同行者',...items.map(x=>x.payer)]);for(const name of names){const opt=document.createElement('option');opt.value=name;datalist.append(opt);}
- const list=$('entries');list.replaceChildren();if(!items.length){list.textContent='まだ支出はありません。';return;}
- for(const item of items){
- const wrap=document.createElement('article');wrap.className='expenseItem';
- const title=document.createElement('h3');title.textContent=(item.memo?item.memo+' ／ ':'')+item.category;
- const detail=document.createElement('p');detail.textContent=safeDate(item.date)+' ・ '+item.payer+' ・ '+num(item.amount).toLocaleString('ja-JP')+' '+item.currency+(item.currency==='MAD'?'（1 MAD ≈ '+num(item.rate).toFixed(2)+'円、基準日 '+(item.rateDate||'不明')+'）':'');
- const price=document.createElement('div');price.className='amount';price.textContent=yen(item.yen);
- const actions=document.createElement('div');actions.className='actions';
- const edit=document.createElement('button');edit.className='secondary';edit.type='button';edit.textContent='編集';edit.addEventListener('click',()=>fillEdit(item));
- const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='削除';del.addEventListener('click',async()=>{if(!confirm('この支出を削除しますか？\nスプレッドシートには履歴が残ります。'))return;try{del.disabled=true;await api('delete',{id:item.id});showStatus('支出を削除しました。','ok');await load();}catch(e){showStatus(e.message,'error');del.disabled=false;}});
- actions.append(edit,del);wrap.append(title,detail,price,actions);list.append(wrap);
+
+// Visual selection buttons sync to the real category select (the GAS API schema is unchanged).
+const categoryButtons=Array.from(document.querySelectorAll('[data-category]'));
+function syncCategory(){for(const b of categoryButtons){const selected=b.dataset.category===$('category').value;b.setAttribute('aria-pressed',String(selected));}}
+for(const b of categoryButtons)b.addEventListener('click',()=>{$('category').value=b.dataset.category;syncCategory();});
+$('category').addEventListener('change',syncCategory);syncCategory();
+const palette=['#875039','#c1845a','#dfad7c','#ad7866','#ddbba3','#ead4c7'];
+function filteredItems(){
+ const period=$('filterPeriod').value,payer=$('filterPayer').value,category=$('filterCategory').value,today=dateLocal();
+ return items.filter(x=>{
+ const date=safeDate(x.date);
+ return (period==='all'||period==='today'&&date===today||period==='trip'&&date>='2026-12-19'&&date<='2026-12-26')&&(payer==='all'||x.payer===payer)&&(category==='all'||x.category===category);
+ });
+}
+function selectorOptions(el,values,allLabel){
+ const current=el.value;el.replaceChildren();const all=document.createElement('option');all.value='all';all.textContent=allLabel;el.append(all);
+ for(const v of values){const option=document.createElement('option');option.value=v;option.textContent=v;el.append(option);}
+ el.value=values.includes(current)?current:'all';
+}
+function sums(rows,key){const result={};for(const x of rows)result[x[key]]=(result[x[key]]||0)+num(x.yen);return result;}
+function renderCategory(values,total){
+ const stats=$('categoryStats'),sorted=Object.entries(values).sort((a,b)=>b[1]-a[1]);stats.replaceChildren();
+ const donut=$('categoryDonut');$('donutTotal').textContent=yen(total);
+ if(!sorted.length||total<=0){stats.textContent='まだ支出はありません。';donut.style.background='#e8ddd2';donut.setAttribute('aria-label','費目別のデータはありません');return;}
+ let current=0;const stops=[];
+ sorted.forEach(([name,value],i)=>{const from=current;current+=value/total*100;stops.push(palette[i%palette.length]+' '+from.toFixed(3)+'% '+current.toFixed(3)+'%');
+ const line=document.createElement('div');line.className='summaryRow';const label=document.createElement('span');const dot=document.createElement('i');dot.className='legendDot';dot.style.background=palette[i%palette.length];label.append(dot,document.createTextNode(name));const v=document.createElement('strong');v.textContent=yen(value);line.append(label,v);stats.append(line);
+ });donut.style.background='conic-gradient('+stops.join(',')+')';donut.setAttribute('aria-label',sorted.map(([k,v])=>k+': '+yen(v)).join('、'));
+}
+function renderPayers(values){
+ const root=$('payerStats');root.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);
+ if(!rows.length){root.textContent='まだ支出はありません。';return;}const max=Math.max(...rows.map(x=>x[1]),1);
+ for(const [name,value] of rows){
+ const row=document.createElement('div');row.className='barRow';const label=document.createElement('span');label.textContent=name;
+ const track=document.createElement('div');track.className='barTrack';const fill=document.createElement('div');fill.className='barFill';fill.style.width=(value/max*100)+'%';track.append(fill);
+ const amount=document.createElement('strong');amount.textContent=yen(value);row.append(label,track,amount);root.append(row);
  }
 }
+function renderDaily(rows){
+ const root=$('dailyStats');root.replaceChildren();const byDate={};for(const x of rows){const date=safeDate(x.date);if(date)byDate[date]=(byDate[date]||0)+num(x.yen);}
+ const dates=Object.keys(byDate).sort();if(!dates.length){root.textContent='まだ支出はありません。';return;}
+ const max=Math.max(...Object.values(byDate),1),bars=document.createElement('div');bars.className='dailyBars';bars.setAttribute('role','img');bars.setAttribute('aria-label','日別の円換算支出推移');
+ for(const day of dates){const value=byDate[day];const col=document.createElement('div');col.className='dailyCol';
+ const txt=document.createElement('span');txt.className='sum';txt.textContent=yen(value);const bar=document.createElement('div');bar.className='bar';bar.style.height=Math.max(2,Math.round(value/max*125))+'px';
+ const date=document.createElement('span');date.className='date';date.textContent=day.slice(5).replace('-','/');col.title=day+' '+yen(value);col.append(txt,bar,date);bars.append(col);
+ }root.append(bars);
+}
+function renderEntries(rows){
+ const root=$('entries');root.replaceChildren();if(!rows.length){root.textContent='該当する支出はありません。';return;}
+ const scroll=document.createElement('div');scroll.className='tableScroll';const table=document.createElement('table');table.className='entryTable';const head=document.createElement('thead');const hr=document.createElement('tr');
+ for(const name of ['日付','支払者','費目','現地通貨','円換算','メモ','操作']){const th=document.createElement('th');th.textContent=name;hr.append(th);}head.append(hr);table.append(head);
+ const body=document.createElement('tbody');
+ for(const item of rows.slice().sort((a,b)=>safeDate(b.date).localeCompare(safeDate(a.date)))){
+ const tr=document.createElement('tr');
+ for(const value of [safeDate(item.date),item.payer,item.category,num(item.amount).toLocaleString('ja-JP')+' '+item.currency,yen(item.yen),item.memo||'—']){const td=document.createElement('td');td.textContent=String(value);if(String(value)===yen(item.yen))td.className='amountCell';tr.append(td);}
+ const action=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='編集';edit.setAttribute('aria-label','支出を編集');edit.addEventListener('click',()=>fillEdit(item));
+ const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='削除';del.setAttribute('aria-label','支出を削除');del.addEventListener('click',async()=>{if(!confirm('この支出を削除しますか？\\nスプレッドシートには履歴が残ります。'))return;try{del.disabled=true;await api('delete',{id:item.id});showStatus('支出を削除しました。','ok');await load();}catch(e){showStatus(e.message,'error');del.disabled=false;}});
+ action.append(edit,document.createTextNode(' '),del);tr.append(action);body.append(tr);
+ }table.append(body);scroll.append(table);root.append(scroll);
+}
+for(const id of ['filterPeriod','filterPayer','filterCategory'])$(id).addEventListener('change',render);
+$('clearFilters').addEventListener('click',()=>{$('filterPeriod').value='all';$('filterPayer').value='all';$('filterCategory').value='all';render();});
+
+function render(){
+ selectorOptions($('filterPayer'),[...new Set(items.map(x=>String(x.payer||'')).filter(Boolean))].sort(),'全員');
+ selectorOptions($('filterCategory'),categories.filter(c=>items.some(x=>x.category===c)),'すべて');
+ const rows=filteredItems(),total=rows.reduce((sum,x)=>sum+num(x.yen),0);
+ $('totalYen').textContent=yen(total);$('totalCount').textContent=rows.length+'件';
+ const mad=rows.filter(x=>x.currency==='MAD').reduce((sum,x)=>sum+num(x.amount),0);
+ $('totalMad').textContent=new Intl.NumberFormat('ja-JP',{maximumFractionDigits:2}).format(mad)+' MAD';
+ $('todayYen').textContent=yen(rows.filter(x=>safeDate(x.date)===dateLocal()).reduce((sum,x)=>sum+num(x.yen),0));
+ renderCategory(sums(rows,'category'),total);renderPayers(sums(rows,'payer'));renderDaily(rows);renderEntries(rows);
+ const names=new Set(['本人','同行者',...items.map(x=>x.payer).filter(Boolean)]),datalist=$('payerList');datalist.replaceChildren();
+ for(const name of names){const opt=document.createElement('option');opt.value=name;datalist.append(opt);}
+}
+
 async function load(){try{const result=await api('list');items=result.items||[];render();showStatus('スプレッドシートと接続中です。支出を登録・確認できます。','ok');$('settings').open=false;}catch(err){showStatus('接続できません：'+err.message,'error');$('settings').open=true;}}
 $('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
 $('spendDate').value=dateLocal();
