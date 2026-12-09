@@ -177,6 +177,9 @@ function safeDate(value){
  if(match)return validYmd(Number(match[3]),monthNames.indexOf(match[1].slice(0,3).toLowerCase())+1,Number(match[2]));
  match=raw.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[,]?\s+(\d{4})\b/i);
  if(match)return validYmd(Number(match[3]),monthNames.indexOf(match[2].slice(0,3).toLowerCase())+1,Number(match[1]));
+ // Some sheet text formats omit the year; this trip is explicitly in 2026.
+ match=raw.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})\b/i);
+ if(match)return validYmd(2026,monthNames.indexOf(match[1].slice(0,3).toLowerCase())+1,Number(match[2]));
  return '';
 }
 function validYmd(y,m,d){
