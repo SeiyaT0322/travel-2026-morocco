@@ -99,6 +99,10 @@
 .inline:has(.currencyPicker){grid-template-columns:minmax(0,1fr) auto}
 .invalidDate{font-weight:800;color:#a52b29}
 @media(max-width:600px){.inline:has(.currencyPicker){grid-template-columns:1fr}.currencyPicker{min-width:0}}
+
+/* Keep native iOS date controls inside the same field width. */
+.field input[type="date"]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}
+.field input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
