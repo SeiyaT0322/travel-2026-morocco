@@ -27,7 +27,7 @@ const e=[
  ['12/25','14:30','22:15','flight','QR1398 カサブランカ→ドーハ','カサブランカ14:30発、ドーハ翌日00:15着（空港現地時刻）。',1],
  ['12/26','00:15','09:55','flight','QR806 ドーハ→成田','ドーハ02:15発・成田17:55着（空港現地時刻）。',1]
 ];
-const color={flight:'#874e3a',train:'#2c6966',car:'#c18752',tour:'#586aa3',meal:'#9d7b47',stay:'#837271',free:'#b3a58d'};
+const color={flight:'#2c6966',train:'#2c6966',car:'#2c6966',tour:'#586aa3',meal:'#9d7b47',stay:'#837271',free:'#b3a58d'};
 const names={flight:'航空機',train:'鉄道',car:'車で移動',tour:'観光',meal:'食事',stay:'ホテル',free:'自由時間'};
 function iso(day,time){const [mm,dd]=day.replace('12/','12/').split('/').map(Number);return '2026-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0')+'T'+time+':00+01:00';}
 function absolute(day,time){if(time.includes(' ')){const [d,t]=time.split(' ');return new Date(iso(d,t)).getTime()}return new Date(iso(day,time)).getTime();}
@@ -36,7 +36,7 @@ let timezone='Africa/Casablanca';
 function dayStr(ms){const p=new Intl.DateTimeFormat('en-US',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms));const get=t=>p.find(x=>x.type===t)?.value;return get('year')+'-'+get('month')+'-'+get('day');}
 function parts(ms){const f=new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));const x=t=>Number(f.find(p=>p.type===t)?.value||0);return x('hour')*60+x('minute');}
 function clock(ms){return new Intl.DateTimeFormat('ja-JP',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms));}
-const height=576,slot=24;
+const startHour=6,slot=38,height=(24-startHour)*slot;
 function render(){
  root.replaceChildren();
  const head=document.createElement('div');head.className='calendarHead';
@@ -49,17 +49,19 @@ function render(){
  root.append(head);
  const grid=document.createElement('div');grid.className='calendarBody';grid.style.gridTemplateColumns='55px repeat('+displayDates.length+',minmax(132px,1fr))';
  const hours=document.createElement('div');hours.className='calendarHours';hours.style.height=height+'px';
- for(let h=0;h<=24;h+=3){const mark=document.createElement('span');mark.style.top=(h*slot-8)+'px';mark.textContent=String(h).padStart(2,'0')+':00';hours.append(mark)}grid.append(hours);
+ for(let h=startHour;h<=24;h+=2){const mark=document.createElement('span');mark.style.top=((h-startHour)*slot-8)+'px';mark.textContent=String(h).padStart(2,'0')+':00';hours.append(mark)}grid.append(hours);
  for(const d of displayDates){
   const day=document.createElement('div');day.className='calendarDay';day.style.height=height+'px';const start=new Date(d+'T00:00:00'+(tz?'+09:00':'+01:00')).getTime();const end=start+86400000;
   for(const item of rows){
    const a=Math.max(item.start,start),b=Math.min(item.end,end);
    if(b<=a)continue;
-   const top=(a-start)/60000*slot/60,high=Math.max(20,(b-a)/60000*slot/60);
-   const block=document.createElement('div');block.className='calendarEvent'+(item.firm?'':' estimated');
+   const begin=Math.max((a-start)/60000,startHour*60),finish=Math.min((b-start)/60000,24*60);
+   if(finish<=begin)continue;
+   const top=(begin-startHour*60)*slot/60,high=Math.max(19,(finish-begin)*slot/60);
+   const block=document.createElement('div');block.className='calendarEvent';
    block.style.top=top+'px';block.style.height=high+'px';block.style.background=color[item.kind];
-   const short=clock(a)+' '+item.title;
-   block.textContent=short;block.title=item.title+'｜'+clock(item.start)+'〜'+clock(item.end)+'（'+(tz?'日本':'モロッコ')+'時間）\n'+item.detail+(item.firm?'':'\n※終了時間などは目安');
+   const kindName=names[item.kind];const short=clock(a)+' '+kindName+'｜'+item.title;
+   block.textContent=short;block.title=kindName+'｜'+item.title+'｜'+clock(item.start)+'〜'+clock(item.end)+'（'+(tz?'日本':'モロッコ')+'時間）\n'+item.detail+(item.firm?'':'\n※終了時間などは目安');
    block.setAttribute('aria-label',block.title);day.append(block);
   }
   grid.append(day);
