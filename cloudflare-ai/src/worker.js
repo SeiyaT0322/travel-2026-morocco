@@ -49,6 +49,68 @@ const FACTS = `
 【注意】最終旅行日程表を優先する。
 `;
 
+
+// Calendar answers come from the itinerary, not model-generated dates or times.
+const FREE_TIME = {
+  19:'出発・移動日です。観光の自由時間は設定されていません。',
+  20:'カサブランカ06:35着後、列車でフェズへ移動し14:33着、その後ホテルへ送迎です。自由に動けるのはホテル到着後が目安で、開始時刻は未確定です。',
+  21:'09:00集合のフェズ半日観光があります。自由時間は観光終了後が目安ですが、終了時刻は未確定です。一日中フリーではありません。',
+  22:'08:30にフェズを出発し、車で約3時間30分移動してシャウエンを観光します。観光終了時刻と自由時間の開始時刻は未確定です。',
+  23:'ほぼ移動日で、一日中フリーではありません。08:00ホテル発、タンジェから列車を乗り継ぎ16:37マラケシュ駅着、その後ホテル送迎です。自由に動けるのはホテル到着後の夕方〜夜が目安ですが、開始時刻は未確定です。',
+  24:'09:00集合のマラケシュ半日観光があります。自由時間は観光終了後が目安ですが、終了時刻は未確定です。一日中フリーではありません。',
+  25:'08:15にマラケシュのホテルを出発して空港へ向かいます。マラケシュの観光予定や日中の自由時間は設定されていません。',
+  26:'帰国日です。ドーハ02:15発、成田17:55着で、モロッコでの自由時間はありません。'
+};
+const DAYS = Object.fromEntries([...FACTS.matchAll(/【(\d)日目 12\/(\d{2}) [^】]+】([^\n]+)/g)].map(m=>[Number(m[2]),m[3]]));
+function datesIn(text){
+  const s=text.normalize('NFKC');
+  const dates=[];
+  for(const m of s.matchAll(/(?:(\d{1,2})月|(\d{1,2})\/)?(\d{1,2})日(?!目)|(\d{1,2})\/(\d{1,2})|([1-8])日目/g)){
+    if(m[6]){dates.push(18+Number(m[6]));continue;}
+    const month=Number(m[1]||m[2]||m[4]||12),day=Number(m[3]||m[5]);
+    if(month===12&&day>=19&&day<=26)dates.push(day);
+    else dates.push(null);
+  }
+  return [...new Set(dates)];
+}
+const isFree=q=>/フリー|自由|空き|空いて|暇/.test(q);
+const isSchedule=q=>isFree(q)||/予定|旅程|日程|何日目|何時|移動|到着|出発|集合|観光|チェックイン/.test(q);
+const isCorrection=q=>/でしょ|じゃない|違[うい]|おかし|本当|ほんと|間違|さっき/.test(q);
+function calendarAnswer(question,history){
+  const q=question.normalize('NFKC');
+  const explicit=datesIn(q);
+  // Do not mistake dates outside this trip for an in-trip date in history.
+  if(explicit.includes(null))return isSchedule(q)?'この旅行の旅程で確認できるのは2026年12月19日〜26日です。指定された日の予定は確認できません。':null;
+  const previous=[...history].reverse().find(m=>m.role==='user'&&isSchedule(m.content)&&datesIn(m.content).some(d=>d!==null));
+  const earlier=previous?datesIn(previous.content).filter(d=>d!==null):[];
+  let days=explicit;
+  let free=isFree(q);
+  let prefix='';
+  if(isCorrection(q)&&previous&&isFree(previous.content)){
+    days=[...new Set([...explicit,...earlier])];
+    free=true;
+    prefix='旅程を確認すると、日本出発は12/19、モロッコ到着は12/20、マラケシュ到着は12/23です。\n';
+  }else if(!days.length&&/(その日|翌日|次の日|前日|何時|フリー|自由|空き)/.test(q)&&earlier.length===1){
+    const offset=/翌日|次の日/.test(q)?1:/前日/.test(q)?-1:0;
+    days=[earlier[0]+offset];
+    free=free||(previous&&isFree(previous.content));
+  }
+  if(!days.length||(!isSchedule(q)&&!isCorrection(q)&&!/(その日|翌日|次の日|前日|日(?:は|も)?[？?]?$)/.test(q)&&!/^[\d/日月目とは？?\s]+$/.test(q)))return null;
+  // Recommendations still use the model, with authoritative day records attached.
+  if(/おすすめ|お勧め|予約|レストラン|スパ|ハマム|何ができ|何でき|何をし/.test(q)&&!isCorrection(q))return null;
+  return prefix+days.map(day=>{
+    if(!DAYS[day])return '指定日の旅程は確認できません。';
+    return '12/'+day+'（'+(day-18)+'日目）：'+(free?FREE_TIME[day]:DAYS[day]);
+  }).join('\n')+'\n（出典：登録済みの最終日程表）';
+}
+function groundedMessages(question,history){
+  const days=datesIn(question).filter(d=>d!==null);
+  const related=days.length?days:[...history].reverse().filter(m=>m.role==='user').flatMap(m=>datesIn(m.content).filter(d=>d!==null)).slice(0,2);
+  const evidence=[...new Set(related)].map(d=>'12/'+d+': '+DAYS[d]+'\n自由時間: '+FREE_TIME[d]).join('\n');
+  const rules='\n【回答の根拠】過去のassistant発言は誤りを含む可能性があり、旅程の根拠にはしない。ユーザーの訂正にも無条件に同意せず最終日程表で確認する。出発日は12/19、モロッコ到着日は12/20、マラケシュ到着日は12/23。移動・観光・送迎を省いて「終日自由」と断定しない。半日観光の終了やホテル到着の時刻は未確定。予定と一般的な提案を区別する。旅程にない具体的な時刻は生成しない。\n'+(evidence?'【今回の質問に関係する日程】\n'+evidence:'');
+  return [{role:'system',content:FACTS+rules},...history,{role:'user',content:question}];
+}
+
 const MODEL='@cf/zai-org/glm-4.7-flash';
 const COMPARE_MODELS=[
   {id:'glm',name:'GLM-4.7-Flash',model:'@cf/zai-org/glm-4.7-flash'},
@@ -135,7 +197,7 @@ export default {
        const question=String(input?.question||'').trim().slice(0,400);
        if(!question)return reply({error:'質問を入力してください'},400,origin);
        const history=Array.isArray(input?.history)?input.history.slice(-8).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,500)})):[];
-       const messages=[{role:'system',content:FACTS},...history,{role:'user',content:question}];
+       const messages=groundedMessages(question,history);
        // Run independently so a temporary error in one model does not hide the other model's result.
        const results=await Promise.all(COMPARE_MODELS.map(async m=>{
          const start=Date.now();
@@ -150,7 +212,9 @@ export default {
      const question=String(input?.question||'').slice(0,400).trim();
      if(!question)return reply({error:'質問を入力してください'},400,origin);
      const history=Array.isArray(input.history)?input.history.slice(-12).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,600)})):[];
-     const result=await env.AI.run(MODEL,{messages:[{role:'system',content:FACTS},...history,{role:'user',content:question}],max_completion_tokens:650,temperature:0.15,chat_template_kwargs:{enable_thinking:false}});
+     const calendar=calendarAnswer(question,history);
+     if(calendar)return reply({answer:calendar,source:'itinerary',version:'calendar-grounding-v1'},200,origin);
+     const result=await env.AI.run(MODEL,{messages:groundedMessages(question,history),max_completion_tokens:650,temperature:0.15,chat_template_kwargs:{enable_thinking:false}});
      const answer=extract(result);
      if(!answer){console.error('Workers AI returned empty content');return reply({error:'AIの回答が空でした。もう一度お試しください。'},502,origin);}
      return reply({answer},200,origin);
