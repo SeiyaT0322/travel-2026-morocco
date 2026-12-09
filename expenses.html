@@ -89,6 +89,16 @@
 .metric em{display:block;font-size:12px;font-weight:600;margin-top:3px;line-height:1.5}
 .chartContext{font-size:12px;color:var(--muted);font-weight:500}
 @media(max-width:530px){.metric small{font-size:12px}.metric strong{font-size:19px}.metric em{font-size:11px}}
+
+.currencyPicker{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:250px}
+.currencyPicker label{display:block;margin:0;cursor:pointer;position:relative}
+.currencyPicker input{position:absolute;opacity:0;width:1px;height:1px}
+.currencyPicker span{display:block;white-space:nowrap;text-align:center;border:1px solid #b9a18f;background:#fff;padding:12px 8px;border-radius:9px;font-size:13px;font-weight:800}
+.currencyPicker input:checked+span{background:var(--soft);border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.currencyPicker input:focus-visible+span{outline:3px solid #9b664c;outline-offset:2px}
+.inline:has(.currencyPicker){grid-template-columns:minmax(0,1fr) auto}
+.invalidDate{font-weight:800;color:#a52b29}
+@media(max-width:600px){.inline:has(.currencyPicker){grid-template-columns:1fr}.currencyPicker{min-width:0}}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
@@ -106,19 +116,19 @@
 <div id="categoryChoices" class="categoryChoices" aria-label="費目を選ぶ">
 <button type="button" class="categoryChoice" data-category="食事"><span class="symbol" aria-hidden="true">🍽</span> 食事</button><button type="button" class="categoryChoice" data-category="交通"><span class="symbol" aria-hidden="true">🚕</span> 交通</button><button type="button" class="categoryChoice" data-category="お土産"><span class="symbol" aria-hidden="true">🛍</span> お土産</button><button type="button" class="categoryChoice" data-category="チケット"><span class="symbol" aria-hidden="true">🎟</span> チケット</button><button type="button" class="categoryChoice" data-category="宿泊"><span class="symbol" aria-hidden="true">🏨</span> 宿泊</button><button type="button" class="categoryChoice" data-category="その他"><span class="symbol" aria-hidden="true">⋯</span> その他</button>
 </div></div>
-<div class="field wide"><label for="amount">金額 *</label><div class="inline"><input id="amount" type="number" step="0.01" min="0.01" required placeholder="例：250"><select id="currency"><option value="MAD">MAD（現地通貨）</option><option value="JPY">JPY（日本円）</option></select></div><p class="hint" id="rateHint">MADは登録時の参考為替レートを自動取得・固定保存します。</p></div>
+<div class="field wide"><label for="amount">金額 *</label><div class="inline"><input id="amount" type="number" step="0.01" min="0.01" required placeholder="例：250"><div class="currencyPicker" role="radiogroup" aria-label="通貨を選択"><label><input type="radio" name="currencyChoice" value="MAD" checked><span>MAD 現地通貨</span></label><label><input type="radio" name="currencyChoice" value="JPY"><span>JPY 日本円</span></label></div><select id="currency" class="srCategory" tabindex="-1" aria-hidden="true"><option value="MAD">MAD</option><option value="JPY">JPY</option></select></div><p class="hint" id="rateHint">MADは登録時の参考為替レートを自動取得・固定保存します。</p></div>
 <div class="field wide"><label for="memo">メモ（任意）</label><textarea id="memo" maxlength="400" placeholder="例：ランチ、タクシー、スークでのお土産"></textarea></div>
 </div><div class="actions formActions"><button id="submitExpense" class="primary" type="submit">支出を登録する</button><button id="cancelEdit" class="secondary" type="button" hidden>編集をキャンセル</button></div>
 </form>
 </section>
 <section id="overviewPanel" hidden>
-<div class="card"><div class="sectionHeading"><h2>集計条件</h2><button class="secondary" type="button" id="reload">↻ スプシから再読み込み</button></div><div class="filters">
+<div class="card"><div class="sectionHeading"><h2>集計条件</h2><button class="secondary" type="button" id="reload">↻ 最新に更新</button></div><div class="filters">
 <div class="field"><label for="filterPeriod">期間</label><select id="filterPeriod"><option value="all">全期間</option><option value="today">今日</option><option value="trip">旅行期間（12/19〜26）</option></select></div>
 <div class="field"><label for="filterPayer">支払者</label><select id="filterPayer"><option value="all">全員</option></select></div>
 <div class="field"><label for="filterCategory">費目</label><select id="filterCategory"><option value="all">すべて</option></select></div>
 <button class="secondary" id="clearFilters" type="button">絞り込み解除</button>
 </div></div>
-<div class="metrics" aria-label="支出サマリー">
+<div class="metrics" aria-label="支出サマリ">
 <div class="metric"><small>今日の支出・現地通貨</small><strong id="todayMad">0 MAD</strong><em id="todayMadCount">0件｜MADで支払った分</em></div>
 <div class="metric"><small>今日の支出・日本円</small><strong id="todayYen">¥0</strong><em id="todayYenCount">0件｜全通貨を円換算</em></div>
 <div class="metric"><small>全期間の支出・現地通貨</small><strong id="totalMad">0 MAD</strong><em id="totalMadCount">0件｜MADで支払った分</em></div>
@@ -129,7 +139,7 @@
 <div class="card chartCard"><h2>支払者別</h2><div id="payerStats" class="empty">まだ支出はありません。</div></div>
 </div>
 <div class="card"><h2>日別の支出推移</h2><div id="dailyStats" class="empty">まだ支出はありません。</div></div>
-<div class="card"><div class="sectionHeading"><h2>登録一覧</h2><span class="hint">スプレッドシートのデータを表示</span></div><p class="hint">編集・削除できます。削除済みの支出は集計に含まれません。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
+<div class="card"><div class="sectionHeading"><h2>登録一覧</h2></div><p class="hint">編集・削除できます。削除済みの支出は集計に含まれません。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
 </section>
 <details id="settings"><summary>接続設定・利用者の認証</summary><div class="card">
 <div class="field"><label for="endpoint">支出管理WorkerのURL</label><input id="endpoint" type="url" placeholder="https://morocco-expenses-api.○○.workers.dev"><p class="hint">Cloudflareで支出管理用Workerを作成後、URLを入力してください。URLのみ端末に保存されます。</p></div>
@@ -165,9 +175,14 @@ async function api(action,payload={}){
  return obj;
 }
 function setTab(t){const overview=t==='overview';$('registerPanel').hidden=overview;$('overviewPanel').hidden=!overview;$('tabRegister').setAttribute('aria-selected',String(!overview));$('tabOverview').setAttribute('aria-selected',String(overview));location.hash=overview?'overview':'register';if(overview&&$('accessKey').value)load();else if(overview)render();}
+function moneyCurrency(value){$('currency').value=value;document.querySelectorAll('input[name="currencyChoice"]').forEach(r=>{r.checked=r.value===value});$('currency').dispatchEvent(new Event('change'));}
+document.querySelectorAll('input[name="currencyChoice"]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)moneyCurrency(r.value)}));
 function safeDate(value){
  if(value==null||value==='')return '';
  const raw=String(value).trim();
+ let jp=raw.match(/^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/);
+ if(jp)return validYmd(Number(jp[1]),Number(jp[2]),Number(jp[3]));
+ if(/^\d{5}$/.test(raw)){const n=Number(raw);const d=new Date(Date.UTC(1899,11,30)+n*86400000);return validYmd(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
  let match=raw.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:$|[T\s])/);
  if(match)return validYmd(Number(match[1]),Number(match[2]),Number(match[3]));
  match=raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
@@ -188,8 +203,8 @@ function validYmd(y,m,d){
  if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)return '';
  return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
-function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';$('currency').value='MAD';syncCategory();}
-function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;$('currency').value=item.currency;$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
+function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';moneyCurrency('MAD');syncCategory();}
+function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;moneyCurrency(item.currency);$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
 function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
 function yen(v){return currency.format(Math.round(num(v)));}
 function renderStats(parent,values){parent.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);if(!rows.length){parent.textContent='まだ支出はありません。';return;}for(const [label,value] of rows){const row=document.createElement('div');row.className='summaryRow';const left=document.createElement('span'),right=document.createElement('strong');left.textContent=label;right.textContent=yen(value);row.append(left,right);parent.append(row);}}
@@ -251,7 +266,7 @@ function renderEntries(rows){
  const body=document.createElement('tbody');
  for(const item of rows.slice().sort((a,b)=>safeDate(b.date).localeCompare(safeDate(a.date)))){
  const tr=document.createElement('tr');
- for(const value of [safeDate(item.date),item.payer,item.category,num(item.amount).toLocaleString('ja-JP')+' '+item.currency,yen(item.yen),item.memo||'—']){const td=document.createElement('td');td.textContent=String(value);if(String(value)===yen(item.yen))td.className='amountCell';tr.append(td);}
+ for(const value of [safeDate(item.date)||'日付未設定（編集してください）',item.payer,item.category,num(item.amount).toLocaleString('ja-JP')+' '+item.currency,yen(item.yen),item.memo||'—']){const td=document.createElement('td');td.textContent=String(value);if(String(value)===yen(item.yen))td.className='amountCell';if(String(value).startsWith('日付未設定'))td.className='invalidDate';tr.append(td);}
  const action=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='編集';edit.setAttribute('aria-label','支出を編集');edit.addEventListener('click',()=>fillEdit(item));
  const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='削除';del.setAttribute('aria-label','支出を削除');del.addEventListener('click',async()=>{if(!confirm('この支出を削除しますか？\\nスプレッドシートには履歴が残ります。'))return;try{del.disabled=true;await api('delete',{id:item.id});showStatus('支出を削除しました。','ok');await load();}catch(e){showStatus(e.message,'error');del.disabled=false;}});
  action.append(edit,document.createTextNode(' '),del);tr.append(action);body.append(tr);
@@ -300,7 +315,8 @@ $('reload').addEventListener('click',load);$('cancelEdit').addEventListener('cli
 $('currency').addEventListener('change',()=>{$('rateHint').textContent=$('currency').value==='MAD'?'MADは登録時の参考為替レートを自動取得・固定保存します。':'日本円の支出は為替換算せず、そのまま集計します。';});
 $('expenseForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
- const payload={date:$('spendDate').value,payer:$('payer').value.trim(),category:$('category').value,memo:$('memo').value,currency:$('currency').value,amount:Number($('amount').value)};
+ const payload={date:safeDate($('spendDate').value),payer:$('payer').value.trim(),category:$('category').value,memo:$('memo').value,currency:$('currency').value,amount:Number($('amount').value)};
+ if(!payload.date){showStatus('支払日を入力してください。','error');$('spendDate').focus();return;}
  if(!payload.payer||!payload.amount||payload.amount<=0){showStatus('支払者と正しい金額を入力してください。','error');return;}
  if(editing)payload.id=editing;
  busy=true;$('submitExpense').disabled=true;
