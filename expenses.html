@@ -284,7 +284,7 @@ for(const id of ['filterPeriod','filterPayer','filterCategory'])$(id).addEventLi
 $('clearFilters').addEventListener('click',()=>{$('filterPeriod').value='all';$('filterPayer').value='all';$('filterCategory').value='all';render();});
 
 function render(){
- selectorOptions($('filterPayer'),[...new Set(items.map(x=>String(x.payer||'')).filter(Boolean))].sort(),'全員');
+ selectorOptions($('filterPayer'),['誠也','ひなの'],'全員');
  selectorOptions($('filterCategory'),categories.filter(c=>items.some(x=>x.category===c)),'すべて');
  const rows=filteredItems(),total=rows.reduce((sum,x)=>sum+num(x.yen),0);
  // Cards are always TODAY and ALL TIME. Payer/category filters still apply.
@@ -307,7 +307,7 @@ function render(){
 
 async function load(){
  try{
-  const result=await api('list');items=result.items||[];render();
+  const result=await api('list');items=(result.items||[]).map(x=>({...x,payer:x.payer==='本人'?'誠也':x.payer==='同行者'?'ひなの':x.payer}));render();
   showStatus('','ok');$('settings').open=false;return true;
  }catch(err){
   showStatus('接続できません：'+err.message,'error');$('settings').open=true;return false;
