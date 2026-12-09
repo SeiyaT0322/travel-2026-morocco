@@ -263,7 +263,7 @@ function renderSettlement(){
  const root=$('settlementStats');root.replaceChildren();
  const period=$('filterPeriod').value,today=dateLocal(),category=$('filterCategory').value;
  const rows=items.filter(x=>{const date=safeDate(x.date);return x.status!=='削除'&&(category==='all'||x.category===category)&&(period==='all'||period==='today'&&date===today||period==='trip'&&date>='2026-12-19'&&date<='2026-12-26');});
- const heading=document.createElement('h3');heading.textContent='割り勘・精算（2人）';root.append(heading);
+ const heading=document.createElement('h3');heading.textContent='1人あたり支出';root.append(heading);
  const line=(label,value)=>{const row=document.createElement('div');row.className='summaryRow';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=value;row.append(a,b);root.append(row);};
  const note=document.createElement('p');note.className='hint';note.textContent='期間・費目の絞り込みを反映。支払者の絞り込みにかかわらず2人分で計算します。';
  if(!rows.length){line('1人あたりの負担額',yen(0));root.append(note);return;}
