@@ -105,6 +105,7 @@
 .field input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
  .jpDate{position:relative;min-width:0}.jpDate input[type="date"]{color:transparent;position:relative;z-index:1;background:transparent}.jpDate input[type="date"]::-webkit-datetime-edit{color:transparent}.jpDate span{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;background:white;border-radius:10px;color:#302b27;font-size:16px;pointer-events:none}.jpDate input[type="date"]::-webkit-calendar-picker-indicator{opacity:1}
 .payerPicker{min-width:0}.payerPicker input{padding:0!important;border:0!important}.payerPicker span{font-size:14px}
+.settlementStats{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);color:var(--ink);font-size:13px}.settlementStats h3{font-size:16px;margin:0 0 8px}.settlementStats .summaryRow{gap:8px}.settlementStats .summaryRow strong{white-space:nowrap}.settlementTransfer{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:grid;gap:4px;text-align:center}.settlementTransfer strong{font-size:20px;color:var(--accent)}.settlementStats .hint{margin:8px 0 0}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
@@ -142,7 +143,7 @@
 </div>
 <div class="charts">
 <div class="card chartCard"><h2>費目別の内訳 <span class="chartContext">（絞り込み対象）</span></h2><div class="donutRow"><div id="categoryDonut" class="donut" role="img" aria-label="費目別支出割合"><div class="donutInner"><small>合計</small><strong id="donutTotal">¥0</strong></div></div><div id="categoryStats" class="chartLegend empty">まだ支出はありません。</div></div></div>
-<div class="card chartCard"><h2>支払者別</h2><div id="payerStats" class="empty">まだ支出はありません。</div></div>
+<div class="card chartCard"><h2>支払者別</h2><div id="payerStats" class="empty">まだ支出はありません。</div><div id="settlementStats" class="settlementStats" aria-live="polite"></div></div>
 </div>
 <div class="card"><h2>日別の支出推移</h2><div id="dailyStats" class="empty">まだ支出はありません。</div></div>
 <div class="card"><div class="sectionHeading"><h2>登録一覧</h2></div><p class="hint">編集・削除できます。削除済みの支出は集計に含まれません。</p><div id="entries" class="empty">まだ支出はありません。</div></div>
@@ -258,6 +259,23 @@ function renderPayers(values){
  const amount=document.createElement('strong');amount.textContent=yen(value);row.append(label,track,amount);root.append(row);
  }
 }
+function renderSettlement(){
+ const root=$('settlementStats');root.replaceChildren();
+ const period=$('filterPeriod').value,today=dateLocal(),category=$('filterCategory').value;
+ const rows=items.filter(x=>{const date=safeDate(x.date);return x.status!=='削除'&&(category==='all'||x.category===category)&&(period==='all'||period==='today'&&date===today||period==='trip'&&date>='2026-12-19'&&date<='2026-12-26');});
+ const heading=document.createElement('h3');heading.textContent='割り勘・精算（2人）';root.append(heading);
+ const line=(label,value)=>{const row=document.createElement('div');row.className='summaryRow';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=value;row.append(a,b);root.append(row);};
+ const note=document.createElement('p');note.className='hint';note.textContent='期間・費目の絞り込みを反映。支払者の絞り込みにかかわらず2人分で計算します。';
+ if(!rows.length){line('1人あたりの負担額',yen(0));root.append(note);return;}
+ const paid={'誠也':0,'ひなの':0};let unknown=false;
+ for(const x of rows){const name=x.payer==='本人'?'誠也':x.payer==='同行者'?'ひなの':x.payer;if(!Object.prototype.hasOwnProperty.call(paid,name)){unknown=true;continue;}paid[name]+=num(x.yen);}
+ if(unknown){line('精算額','支払者を確認してください');root.append(note);return;}
+ const total=paid['誠也']+paid['ひなの'],half=total/2;
+ const signed=n=>Math.abs(n)<0.5?'¥0':(n>0?'+':'−')+yen(Math.abs(n));
+ line('2人の支出合計',yen(total));line('1人あたりの負担額',yen(half));
+ line('誠也の差額（支払額 − 負担額）',signed(paid['誠也']-half));line('ひなのの差額（支払額 − 負担額）',signed(paid['ひなの']-half));
+ const diff=paid['誠也']-half,amount=Math.round(Math.abs(diff));const transfer=document.createElement('div');transfer.className='settlementTransfer';const label=document.createElement('span'),value=document.createElement('strong');label.textContent=amount===0?'精算不要':diff>0?'ひなの → 誠也':'誠也 → ひなの';value.textContent=yen(amount);transfer.append(label,value);root.append(transfer,note);
+}
 function renderDaily(rows){
  const root=$('dailyStats');root.replaceChildren();const byDate={};for(const x of rows){const date=safeDate(x.date);if(date)byDate[date]=(byDate[date]||0)+num(x.yen);}
  const dates=Object.keys(byDate).sort();if(!dates.length){root.textContent='まだ支出はありません。';return;}
@@ -301,7 +319,7 @@ function render(){
  $('todayYenCount').textContent=todayRows.length+'件｜全通貨を円換算';
  $('totalMadCount').textContent=allMadRows.length+'件｜MADで支払った分';
  $('totalYenCount').textContent=all.length+'件｜全通貨を円換算';
- renderCategory(sums(rows,'category'),total);renderPayers(sums(rows,'payer'));renderDaily(rows);renderEntries(rows);
+ renderCategory(sums(rows,'category'),total);renderPayers(sums(rows,'payer'));renderSettlement();renderDaily(rows);renderEntries(rows);
 
 }
 
