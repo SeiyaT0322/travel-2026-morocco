@@ -140,7 +140,16 @@ const categories=['食事','交通','お土産','チケット','その他','宿�
 let items=[],editing=null,busy=false;
 const currency=new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0});
 function dateLocal(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const get=t=>parts.find(p=>p.type===t)?.value||'';return get('year')+'-'+get('month')+'-'+get('day');}
-function showStatus(s,type=''){const el=$('connectionStatus');if(type==='ok'){el.textContent='';el.hidden=true;return;}el.hidden=false;el.textContent=s;el.className='status '+type;}
+function placeSettings(connected){
+ const settings=$('settings');
+ if(connected){$('overviewPanel').after(settings);}
+ else{$('connectionStatus').after(settings);}
+}
+function showStatus(s,type=''){
+ const el=$('connectionStatus');
+ if(type==='ok'){el.textContent='';el.hidden=true;placeSettings(true);return;}
+ el.hidden=false;el.textContent=s;el.className='status '+type;placeSettings(false);
+}
 function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');const key=$('accessKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url))throw Error('接続先はCloudflare Workersの https://...workers.dev URLを指定してください');if(!key)throw Error('アクセスキーを入力してください');return {url,key};}
 async function api(action,payload={}){
  const {url,key}=config();
