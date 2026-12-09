@@ -83,6 +83,12 @@
 .successMark{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;margin:auto;background:#e5f3e9;color:#2c6b40;font-size:30px;font-weight:800}
 .successActions{display:flex;flex-direction:column;gap:10px}
 .successActions button{width:100%;min-height:44px}
+.metric{min-width:0}
+.metric small{font-size:13px;line-height:1.5;color:#50382c}
+.metric strong{overflow-wrap:anywhere}
+.metric em{display:block;font-size:12px;font-weight:600;margin-top:3px;line-height:1.5}
+.chartContext{font-size:12px;color:var(--muted);font-weight:500}
+@media(max-width:530px){.metric small{font-size:12px}.metric strong{font-size:19px}.metric em{font-size:11px}}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
@@ -112,14 +118,14 @@
 <div class="field"><label for="filterCategory">費目</label><select id="filterCategory"><option value="all">すべて</option></select></div>
 <button class="secondary" id="clearFilters" type="button">絞り込み解除</button>
 </div></div>
-<div class="metrics">
-<div class="metric"><small>合計支出</small><strong id="totalYen">¥0</strong><em>円換算（参考レート）</em></div>
-<div class="metric"><small>登録件数</small><strong id="totalCount">0件</strong><em>条件に一致した支出</em></div>
-<div class="metric"><small>現地通貨での支出</small><strong id="totalMad">0 MAD</strong><em>MAD決済分のみ</em></div>
-<div class="metric"><small>今日の支出</small><strong id="todayYen">¥0</strong><em>モロッコ現地の日付</em></div>
+<div class="metrics" aria-label="支出サマリー">
+<div class="metric"><small>今日の支出・現地通貨</small><strong id="todayMad">0 MAD</strong><em id="todayMadCount">0件｜MADで支払った分</em></div>
+<div class="metric"><small>今日の支出・日本円</small><strong id="todayYen">¥0</strong><em id="todayYenCount">0件｜全通貨を円換算</em></div>
+<div class="metric"><small>全期間の支出・現地通貨</small><strong id="totalMad">0 MAD</strong><em id="totalMadCount">0件｜MADで支払った分</em></div>
+<div class="metric"><small>全期間の支出・日本円</small><strong id="totalYen">¥0</strong><em id="totalYenCount">0件｜全通貨を円換算</em></div>
 </div>
 <div class="charts">
-<div class="card chartCard"><h2>費目別の内訳</h2><div class="donutRow"><div id="categoryDonut" class="donut" role="img" aria-label="費目別支出割合"><div class="donutInner"><small>合計</small><strong id="donutTotal">¥0</strong></div></div><div id="categoryStats" class="chartLegend empty">まだ支出はありません。</div></div></div>
+<div class="card chartCard"><h2>費目別の内訳 <span class="chartContext">（絞り込み対象）</span></h2><div class="donutRow"><div id="categoryDonut" class="donut" role="img" aria-label="費目別支出割合"><div class="donutInner"><small>合計</small><strong id="donutTotal">¥0</strong></div></div><div id="categoryStats" class="chartLegend empty">まだ支出はありません。</div></div></div>
 <div class="card chartCard"><h2>支払者別</h2><div id="payerStats" class="empty">まだ支出はありません。</div></div>
 </div>
 <div class="card"><h2>日別の支出推移</h2><div id="dailyStats" class="empty">まだ支出はありません。</div></div>
@@ -159,7 +165,26 @@ async function api(action,payload={}){
  return obj;
 }
 function setTab(t){const overview=t==='overview';$('registerPanel').hidden=overview;$('overviewPanel').hidden=!overview;$('tabRegister').setAttribute('aria-selected',String(!overview));$('tabOverview').setAttribute('aria-selected',String(overview));location.hash=overview?'overview':'register';if(overview&&$('accessKey').value)load();else if(overview)render();}
-function safeDate(v){return typeof v==='string'?v.slice(0,10):'';}
+function safeDate(value){
+ if(value==null||value==='')return '';
+ const raw=String(value).trim();
+ let match=raw.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:$|[T\s])/);
+ if(match)return validYmd(Number(match[1]),Number(match[2]),Number(match[3]));
+ match=raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+ if(match)return validYmd(Number(match[3]),Number(match[1]),Number(match[2]));
+ const monthNames=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+ match=raw.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(\d{4})\b/i);
+ if(match)return validYmd(Number(match[3]),monthNames.indexOf(match[1].slice(0,3).toLowerCase())+1,Number(match[2]));
+ match=raw.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[,]?\s+(\d{4})\b/i);
+ if(match)return validYmd(Number(match[3]),monthNames.indexOf(match[2].slice(0,3).toLowerCase())+1,Number(match[1]));
+ return '';
+}
+function validYmd(y,m,d){
+ if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d))return '';
+ const date=new Date(Date.UTC(y,m-1,d));
+ if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)return '';
+ return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
 function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';$('currency').value='MAD';syncCategory();}
 function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;$('currency').value=item.currency;$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
 function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
@@ -172,11 +197,15 @@ function syncCategory(){for(const b of categoryButtons){const selected=b.dataset
 for(const b of categoryButtons)b.addEventListener('click',()=>{$('category').value=b.dataset.category;syncCategory();});
 $('category').addEventListener('change',syncCategory);syncCategory();
 const palette=['#875039','#c1845a','#dfad7c','#ad7866','#ddbba3','#ead4c7'];
+function selectedPeopleAndCategories(){
+ const payer=$('filterPayer').value,category=$('filterCategory').value;
+ return items.filter(x=>(payer==='all'||x.payer===payer)&&(category==='all'||x.category===category));
+}
 function filteredItems(){
- const period=$('filterPeriod').value,payer=$('filterPayer').value,category=$('filterCategory').value,today=dateLocal();
- return items.filter(x=>{
+ const period=$('filterPeriod').value,today=dateLocal();
+ return selectedPeopleAndCategories().filter(x=>{
  const date=safeDate(x.date);
- return (period==='all'||period==='today'&&date===today||period==='trip'&&date>='2026-12-19'&&date<='2026-12-26')&&(payer==='all'||x.payer===payer)&&(category==='all'||x.category===category);
+ return period==='all'||period==='today'&&date===today||period==='trip'&&date>='2026-12-19'&&date<='2026-12-26';
  });
 }
 function selectorOptions(el,values,allLabel){
@@ -232,10 +261,20 @@ function render(){
  selectorOptions($('filterPayer'),[...new Set(items.map(x=>String(x.payer||'')).filter(Boolean))].sort(),'全員');
  selectorOptions($('filterCategory'),categories.filter(c=>items.some(x=>x.category===c)),'すべて');
  const rows=filteredItems(),total=rows.reduce((sum,x)=>sum+num(x.yen),0);
- $('totalYen').textContent=yen(total);$('totalCount').textContent=rows.length+'件';
- const mad=rows.filter(x=>x.currency==='MAD').reduce((sum,x)=>sum+num(x.amount),0);
- $('totalMad').textContent=new Intl.NumberFormat('ja-JP',{maximumFractionDigits:2}).format(mad)+' MAD';
- $('todayYen').textContent=yen(rows.filter(x=>safeDate(x.date)===dateLocal()).reduce((sum,x)=>sum+num(x.yen),0));
+ // Cards are always TODAY and ALL TIME. Payer/category filters still apply.
+ const all=selectedPeopleAndCategories(),today=dateLocal();
+ const todayRows=all.filter(x=>safeDate(x.date)===today);
+ const todayMadRows=todayRows.filter(x=>x.currency==='MAD');
+ const allMadRows=all.filter(x=>x.currency==='MAD');
+ const formatMad=rows=>new Intl.NumberFormat('ja-JP',{maximumFractionDigits:2}).format(rows.reduce((sum,x)=>sum+num(x.amount),0))+' MAD';
+ $('todayMad').textContent=formatMad(todayMadRows);
+ $('todayYen').textContent=yen(todayRows.reduce((sum,x)=>sum+num(x.yen),0));
+ $('totalMad').textContent=formatMad(allMadRows);
+ $('totalYen').textContent=yen(all.reduce((sum,x)=>sum+num(x.yen),0));
+ $('todayMadCount').textContent=todayMadRows.length+'件｜MADで支払った分';
+ $('todayYenCount').textContent=todayRows.length+'件｜全通貨を円換算';
+ $('totalMadCount').textContent=allMadRows.length+'件｜MADで支払った分';
+ $('totalYenCount').textContent=all.length+'件｜全通貨を円換算';
  renderCategory(sums(rows,'category'),total);renderPayers(sums(rows,'payer'));renderDaily(rows);renderEntries(rows);
  const names=new Set(['本人','同行者',...items.map(x=>x.payer).filter(Boolean)]),datalist=$('payerList');datalist.replaceChildren();
  for(const name of names){const opt=document.createElement('option');opt.value=name;datalist.append(opt);}
