@@ -104,6 +104,7 @@
 .field input[type="date"]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}
 .field input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
  .jpDate{position:relative;min-width:0}.jpDate input[type="date"]{color:transparent;position:relative;z-index:1;background:transparent}.jpDate input[type="date"]::-webkit-datetime-edit{color:transparent}.jpDate span{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;background:white;border-radius:10px;color:#302b27;font-size:16px;pointer-events:none}.jpDate input[type="date"]::-webkit-calendar-picker-indicator{opacity:1}
+.payerPicker{min-width:0}.payerPicker input{padding:0!important;border:0!important}.payerPicker span{font-size:14px}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
@@ -115,7 +116,7 @@
 <h2 id="formTitle">新しい支出を登録</h2>
 <form id="expenseForm">
 <div class="formGrid">
-<div class="field"><label for="payer">支払者 *</label><input id="payer" list="payerList" placeholder="例：本人、同行者" required maxlength="80"><datalist id="payerList"><option value="本人"></option><option value="同行者"></option></datalist></div>
+<div class="field"><label id="payerLabel">支払者 *</label><div class="currencyPicker payerPicker" role="radiogroup" aria-labelledby="payerLabel"><label><input id="payerSeiya" type="radio" name="payerChoice" value="誠也" required><span>誠也</span></label><label><input type="radio" name="payerChoice" value="ひなの" required><span>ひなの</span></label></div></div>
 <div class="field"><label for="spendDate">日付 *</label><div class="jpDate"><input id="spendDate" type="date" lang="ja" required><span id="spendDateDisplay" aria-hidden="true"></span></div></div>
 <div class="field wide"><label for="category">費目 *</label><select id="category" required class="srCategory"><option>食事</option><option>交通</option><option>お土産</option><option>チケット</option><option>その他</option><option>宿泊</option></select>
 <div id="categoryChoices" class="categoryChoices" aria-label="費目を選ぶ">
@@ -211,7 +212,7 @@ function validYmd(y,m,d){
 function syncSpendDate(){const v=$('spendDate').value;const parts=v.split('-');$('spendDateDisplay').textContent=parts.length===3?parts[0]+'年'+Number(parts[1])+'月'+Number(parts[2])+'日':'日付を選択';}
 $('spendDate').addEventListener('input',syncSpendDate);$('spendDate').addEventListener('change',syncSpendDate);
 function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();syncSpendDate();$('category').value='食事';moneyCurrency('MAD');syncCategory();}
-function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);syncSpendDate();$('category').value=item.category;moneyCurrency(item.currency);$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
+function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';document.querySelectorAll('input[name="payerChoice"]').forEach(r=>{r.checked=r.value===item.payer});$('spendDate').value=safeDate(item.date);syncSpendDate();$('category').value=item.category;moneyCurrency(item.currency);$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
 function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
 function yen(v){return currency.format(Math.round(num(v)));}
 function renderStats(parent,values){parent.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);if(!rows.length){parent.textContent='まだ支出はありません。';return;}for(const [label,value] of rows){const row=document.createElement('div');row.className='summaryRow';const left=document.createElement('span'),right=document.createElement('strong');left.textContent=label;right.textContent=yen(value);row.append(left,right);parent.append(row);}}
@@ -301,8 +302,7 @@ function render(){
  $('totalMadCount').textContent=allMadRows.length+'件｜MADで支払った分';
  $('totalYenCount').textContent=all.length+'件｜全通貨を円換算';
  renderCategory(sums(rows,'category'),total);renderPayers(sums(rows,'payer'));renderDaily(rows);renderEntries(rows);
- const names=new Set(['本人','同行者',...items.map(x=>x.payer).filter(Boolean)]),datalist=$('payerList');datalist.replaceChildren();
- for(const name of names){const opt=document.createElement('option');opt.value=name;datalist.append(opt);}
+
 }
 
 async function load(){
@@ -322,7 +322,7 @@ $('reload').addEventListener('click',load);$('cancelEdit').addEventListener('cli
 $('currency').addEventListener('change',()=>{$('rateHint').textContent=$('currency').value==='MAD'?'MADは登録時の参考為替レートを自動取得・固定保存します。':'日本円の支出は為替換算せず、そのまま集計します。';});
 $('expenseForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
- const payload={date:safeDate($('spendDate').value),payer:$('payer').value.trim(),category:$('category').value,memo:$('memo').value,currency:$('currency').value,amount:Number($('amount').value)};
+ const payload={date:safeDate($('spendDate').value),payer:document.querySelector('input[name="payerChoice"]:checked')?.value||'',category:$('category').value,memo:$('memo').value,currency:$('currency').value,amount:Number($('amount').value)};
  if(!payload.date){showStatus('支払日を入力してください。','error');$('spendDate').focus();return;}
  if(!payload.payer||!payload.amount||payload.amount<=0){showStatus('支払者と正しい金額を入力してください。','error');return;}
  if(editing)payload.id=editing;
@@ -339,7 +339,7 @@ $('expenseForm').addEventListener('submit',async e=>{
  }catch(err){showStatus('保存できません：'+err.message,'error');}finally{busy=false;$('submitExpense').disabled=false;}
 });
 
-$('continueRegister').addEventListener('click',()=>{$('expenseSuccess').close();$('payer').focus();});
+$('continueRegister').addEventListener('click',()=>{$('expenseSuccess').close();$('payerSeiya').focus();});
 $('viewAfterSave').addEventListener('click',()=>{$('expenseSuccess').close();setTab('overview');});
 if($('endpoint').value&&$('accessKey').value){load();}else{showStatus('初回設定が必要です。下の「接続設定・利用者の認証」を開いてWorkerのURLとアクセスキーを入力してください。');$('settings').open=true;}
 if(location.hash==='#overview')setTab('overview');
