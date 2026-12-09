@@ -103,6 +103,7 @@
 /* Keep native iOS date controls inside the same field width. */
 .field input[type="date"]{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}
 .field input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
+ .jpDate{position:relative;min-width:0}.jpDate input[type="date"]{color:transparent;position:relative;z-index:1;background:transparent}.jpDate input[type="date"]::-webkit-datetime-edit{color:transparent}.jpDate span{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;background:white;border-radius:10px;color:#302b27;font-size:16px;pointer-events:none}.jpDate input[type="date"]::-webkit-calendar-picker-indicator{opacity:1}
 </style></head><body>
 <header class="top"><div class="wrap toprow"><span class="brand">MOROCCO / 2026</span><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
@@ -115,7 +116,7 @@
 <form id="expenseForm">
 <div class="formGrid">
 <div class="field"><label for="payer">支払者 *</label><input id="payer" list="payerList" placeholder="例：本人、同行者" required maxlength="80"><datalist id="payerList"><option value="本人"></option><option value="同行者"></option></datalist></div>
-<div class="field"><label for="spendDate">日付 *</label><input id="spendDate" type="date" required></div>
+<div class="field"><label for="spendDate">日付 *</label><div class="jpDate"><input id="spendDate" type="date" lang="ja" required><span id="spendDateDisplay" aria-hidden="true"></span></div></div>
 <div class="field wide"><label for="category">費目 *</label><select id="category" required class="srCategory"><option>食事</option><option>交通</option><option>お土産</option><option>チケット</option><option>その他</option><option>宿泊</option></select>
 <div id="categoryChoices" class="categoryChoices" aria-label="費目を選ぶ">
 <button type="button" class="categoryChoice" data-category="食事"><span class="symbol" aria-hidden="true">🍽</span> 食事</button><button type="button" class="categoryChoice" data-category="交通"><span class="symbol" aria-hidden="true">🚕</span> 交通</button><button type="button" class="categoryChoice" data-category="お土産"><span class="symbol" aria-hidden="true">🛍</span> お土産</button><button type="button" class="categoryChoice" data-category="チケット"><span class="symbol" aria-hidden="true">🎟</span> チケット</button><button type="button" class="categoryChoice" data-category="宿泊"><span class="symbol" aria-hidden="true">🏨</span> 宿泊</button><button type="button" class="categoryChoice" data-category="その他"><span class="symbol" aria-hidden="true">⋯</span> その他</button>
@@ -207,8 +208,10 @@ function validYmd(y,m,d){
  if(date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)return '';
  return String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
-function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();$('category').value='食事';moneyCurrency('MAD');syncCategory();}
-function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);$('category').value=item.category;moneyCurrency(item.currency);$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
+function syncSpendDate(){const v=$('spendDate').value;const parts=v.split('-');$('spendDateDisplay').textContent=parts.length===3?parts[0]+'年'+Number(parts[1])+'月'+Number(parts[2])+'日':'日付を選択';}
+$('spendDate').addEventListener('input',syncSpendDate);$('spendDate').addEventListener('change',syncSpendDate);
+function resetForm(){$('expenseForm').reset();editing=null;$('formTitle').textContent='新しい支出を登録';$('submitExpense').textContent='支出を登録する';$('cancelEdit').hidden=true;$('spendDate').value=dateLocal();syncSpendDate();$('category').value='食事';moneyCurrency('MAD');syncCategory();}
+function fillEdit(item){editing=item.id;$('formTitle').textContent='支出を編集';$('payer').value=item.payer;$('spendDate').value=safeDate(item.date);syncSpendDate();$('category').value=item.category;moneyCurrency(item.currency);$('amount').value=item.amount;$('memo').value=item.memo||'';$('submitExpense').textContent='変更を保存する';$('cancelEdit').hidden=false;syncCategory();setTab('register');window.scrollTo({top:0,behavior:'smooth'});}
 function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
 function yen(v){return currency.format(Math.round(num(v)));}
 function renderStats(parent,values){parent.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);if(!rows.length){parent.textContent='まだ支出はありません。';return;}for(const [label,value] of rows){const row=document.createElement('div');row.className='summaryRow';const left=document.createElement('span'),right=document.createElement('strong');left.textContent=label;right.textContent=yen(value);row.append(left,right);parent.append(row);}}
@@ -311,7 +314,7 @@ async function load(){
  }
 }
 $('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
-$('spendDate').value=dateLocal();
+$('spendDate').value=dateLocal();syncSpendDate();
 $('tabRegister').addEventListener('click',()=>setTab('register'));$('tabOverview').addEventListener('click',()=>setTab('overview'));
 $('connect').addEventListener('click',async()=>{try{const {url,key}=config();localStorage.setItem('morocco-expense-endpoint',url);sessionStorage.setItem('morocco-expense-key',key);await load();}catch(e){showStatus(e.message,'error');}});
 $('disconnect').addEventListener('click',()=>{$('accessKey').value='';sessionStorage.removeItem('morocco-expense-key');items=[];render();showStatus('ログアウトしました。再利用するにはアクセスキーを入力してください。');$('settings').open=true;});
