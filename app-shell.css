@@ -49,3 +49,11 @@ body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .
 .appShell .appPosition[hidden]{display:none!important}
 @media(max-width:680px){.tourTotals{grid-template-columns:repeat(2,minmax(0,1fr))}.tourMatrix th,.tourMatrix td{width:145px;min-width:145px;max-width:145px}.tourMatrix th:first-child{width:85px;min-width:85px;max-width:85px}}
 @media print{.tourScroll{overflow:visible;max-height:none}.tourMatrix{width:100%;table-layout:fixed;font-size:8px}.tourMatrix th,.tourMatrix td,.tourMatrix th:first-child{width:auto;min-width:0;max-width:none;position:static;padding:4px}.appPosition{display:none!important}}
+
+/* Uniform section tabs on both public and private screens. */
+.appShell .appSectionNav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(100px,1fr);align-items:stretch;gap:6px;overflow-x:auto;padding:9px 0 8px}
+.appShell .appSectionNav button{box-sizing:border-box;width:100%;min-width:100px;min-height:37px;height:37px;display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 8px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Hiragino Sans",Meiryo,sans-serif;border-radius:20px;text-align:center}
+.appShell .appSectionNav button[aria-current="location"],.appShell .appSectionNav button.is-current{background:#2175b8!important;color:#fff!important;border-color:#2175b8!important;font-weight:600}
+.appShell .appPosition{color:#2175b8!important;font-size:12px;line-height:1.5;font-weight:600;padding-bottom:8px}
+.appShell.dark .appPosition{color:#86c9f8!important}
+@media(max-width:680px){.appShell .appSectionNav{grid-auto-columns:minmax(91px,1fr)}.appShell .appSectionNav button{min-width:91px;font-size:12px}}
