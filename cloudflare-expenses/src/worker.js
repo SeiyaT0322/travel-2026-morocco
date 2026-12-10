@@ -1,3 +1,4 @@
+import { journal } from './journal.js';
 /**
  * Expense API Worker. Deploys from GitHub via Cloudflare Workers Builds.
  * Configure GAS_EXPENSE_URL, EXPENSE_GAS_SECRET and EXPENSE_ACCESS_KEY
@@ -26,11 +27,12 @@ export default {
         'Access-Control-Allow-Headers':'Content-Type, Authorization',
         'Access-Control-Max-Age':'600', 'Vary':'Origin'}});
     }
-    if(url.pathname!=='/expenses'||request.method!=='POST')return respond({ok:false,error:'Not found'},404,origin);
+    if(!['/expenses','/journal'].includes(url.pathname)||request.method!=='POST')return respond({ok:false,error:'Not found'},404,origin);
     if(origin!==ORIGIN)return respond({ok:false,error:'許可されていないサイトです'},403,origin);
     if(!env.GAS_EXPENSE_URL||!env.EXPENSE_GAS_SECRET||!env.EXPENSE_ACCESS_KEY)return respond({ok:false,error:'WorkerのSecretsが未設定です'},503,origin);
     const provided=request.headers.get('Authorization')||'';
     if(provided!=='Bearer '+env.EXPENSE_ACCESS_KEY)return respond({ok:false,error:'支出管理のアクセスキーが違います'},401,origin);
+    if(url.pathname==='/journal'){const response=await journal(request,env);const headers=new Headers(response.headers);headers.set('Access-Control-Allow-Origin',ORIGIN);headers.set('Vary','Origin');return new Response(response.body,{status:response.status,headers});}
     if(Number(request.headers.get('Content-Length')||0)>1500000)return respond({ok:false,error:'データが大きすぎます'},413,origin);
     try{
       const body=await request.text();if(body.length>1500000)return respond({ok:false,error:'データが大きすぎます'},413,origin);const data=JSON.parse(body);
