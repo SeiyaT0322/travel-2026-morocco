@@ -1,0 +1,130 @@
+/* Morocco red theme with blue action accents. Presentation only. */
+:root{--ink:#38282b;--strong:#762732;--muted:#735b60;--line:#e7cfd0;--bg:#fcf5f4;--paper:#fff;--card:#fff;--teal:#2175b8;--accent:#2175b8;--orange:#1686c2;--pale:#faeaea;--soft:#faeaea;--shadow:0 4px 18px #792a3210}
+body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:16px;font-weight:500;color:var(--ink);background:var(--bg)}
+.logo,.brand{color:#a32d3c}
+.hero{color:#fff;background:linear-gradient(90deg,rgba(104,23,39,.92) 0%,rgba(117,30,44,.75) 38%,rgba(92,25,38,.22) 72%,rgba(60,18,29,.08) 100%),url("./morocco-hero.png") center 55% / cover no-repeat;border-bottom:1px solid #a94753}
+.hero h1,.heading h1{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;font-weight:600;letter-spacing:.025em;color:#812a36}
+.hero h1{color:#fff}
+.heroDate{color:#eff9fc;font-weight:600}
+.hero p{color:#eff9fc}
+.hero .pill{background:#ffffff12;border-color:#ffffff70;color:#fff;font-size:13px;font-weight:600}
+.heroLinks a{background:#ffffff15;color:#fff;border-color:#ffffffa6;font-size:14px;font-weight:700}
+.heroLinks a:hover{background:#ffffff2e}
+.top{box-shadow:0 2px 12px #812a3608}
+.smallbtn{font-size:13px;color:var(--ink)}
+.scrollNav a{font-size:13px;font-weight:600;border-color:#e7cfd0}
+.scrollNav a.active{box-shadow:none;background:#2175b8;border-color:#2175b8}
+.scrollNav a.active:after{background:#55b1e8}
+.locationIndicator{font-size:13px}
+.panel,.travelBot,.travelExpensePanel,.card,.dayAccordion{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow)}
+.sectHead{background:linear-gradient(90deg,#f5dadd,#fcf1f1 70%,transparent);border-left:4px solid #b73648;border-radius:3px}
+.sectHead .num{color:#a72e42;font-style:normal;font-weight:700;padding-left:10px}
+.sectHead h2{color:#902c3c;font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif;font-weight:700}
+h3,h4{color:#842e3c}
+.travelExpenseHeader h2,.travelBotHeading h2{font-size:20px;color:#902c3c;font-weight:700}
+.travelBotEyebrow{color:#9d4451;font-size:12px}
+.travelBotIntro{font-size:14px;color:#735b60;opacity:1}
+.travelBotStatus{font-size:13px;color:#735b60}
+.travelBotInput,.search,.field input,.field textarea,.field select{color:#38282b;border-color:#d7b5ba;background:#fff}
+.travelBotInput::placeholder,.search::placeholder{color:#80666b;opacity:1}
+.travelBotBtn,.primary{background:#2175b8;color:#fff}
+.travelBotReset{border-color:#dfc1c6;font-size:13px}
+.travelExpensePanel .travelExpenseLinks a{font-size:14px}
+.travelBotMessageBody{background:#faeeed;border-color:#e8cbcd;font-size:15px}
+.travelBotMine .travelBotMessageBody{background:#2175b8;color:#fff}
+.travelBotSpeaker{font-size:12px}
+.travelBotHints button{border-color:#dfc1c6}
+.travelBotOutput a{color:#2175b8}
+.mapbox{background:#faeeed}
+.mapbox svg>rect{fill:#fffbfa}
+.maplabel,.sub,.time,.details>div:nth-child(odd),.flight .flightno{font-size:14px;color:#735b60}
+.details>div,.entry p,.entry strong,.cultureCards p,.historyLine p,.check{font-size:15px}
+.flight .when{font-size:15px}
+#summary .timeday b{font-size:14px;color:#8c3040}
+#summary .timeday span{font-size:13px;font-weight:600;color:#64454c}
+.timeday.em{background:#fae2e4;border-color:#dba6b0}
+#summary .info{font-size:15px}
+#summary .spot b{font-size:16px}
+#summary .spot span{font-size:14px;color:#70545c;opacity:1}
+.spot:has(>a)>a{font-size:13px}
+.spot,.hotelResearch,.guideCard{background:#fff7f5}
+.tag{font-size:12px}
+.tag.proposal{background:#fae8eb;color:#98374b}
+.warn{background:#fff6e6;color:#684815;border-left-color:#bd831f}
+.info:not(.warn){background:#faeaea;color:#693e48}
+.stat small{font-size:13px;color:#735b60}
+.stat strong{color:#902c3c}
+.dayAccordion>summary,.souvenirAccordion summary{background:#f8e7e7}
+.dayAccLabel b{font-size:16px}
+.dayAccLabel small,.dayBadge,.dayNote{font-size:13px}
+.entry{color:var(--ink)}
+.dayAccBody .entry p{font-size:15px}
+.hotelResearchTop h3{font-size:17px}
+.hotelResearchTop span,.hotelResearchSub,.hotelCaveat{font-size:14px;color:#735b60}
+.hotelResearchRows b{font-size:15px}
+.hotelResearchRows p{font-size:15px}
+.hotelResearchLinks a,.guideLinks a,.linkrow a{font-size:13px}
+.guideCity>h3{font-size:18px;color:#902c3c}
+.guideCard summary strong{font-size:16px}
+.guideCard summary span{font-size:14px}
+.guideBody b{font-size:14px}
+.guideBody p{font-size:15px;line-height:1.8}
+.guideCard[open] .guideOpen::after,.guideCard:not([open]) .guideOpen::after{font-size:13px}
+.calendarTools p,.calendarNote,.calendarLegend{font-size:13px}
+.calendarDayHead{font-size:14px;color:#893746;background:#faeaea}
+.calendarEvent{font-size:12px}
+.zoneSwitch button{font-size:14px}
+.souvenirAccTitle{font-size:16px}
+.souvenirAccCount,.souvenirItemInfo small,.souvenirItemPrice{font-size:14px}
+.souvenirItemInfo b{font-size:15px}
+.cityFilter,.filters button{font-size:14px}
+.souvenirControls #souvenirCount,.footer{font-size:13px}
+.categoryChoice{border-color:#dfc1c6;color:#64454c}
+.categoryChoice:focus-visible{outline-color:#1686c2}
+.metric small{color:#735b60;font-size:14px}
+.barTrack,.donut{background:#f0dedf}
+.barFill{background:linear-gradient(90deg,#71bce9,#2175b8)}
+.dailyCol .bar{background:#1686c2}
+.entryTable th,th{background:#faeaea;color:#873345}
+.status:not(.error):not(.ok){background:#faeaea}
+.currencyOption{border-color:#dfc1c6}
+:focus-visible{outline:3px solid #399ade;outline-offset:3px}
+body.dark{--ink:#fae8eb;--strong:#d5eaff;--muted:#b4cbe0;--line:#405d76;--bg:#102132;--paper:#192f43;--card:#192f43;--teal:#86c9f8;--accent:#86c9f8;--orange:#86c9f8;--pale:#223f58;--soft:#223f58}
+body.dark .hero{background:linear-gradient(90deg,rgba(70,15,28,.94),rgba(80,20,32,.7) 45%,rgba(40,15,25,.2)),url("./morocco-hero.png") center 55% / cover no-repeat;color:#fff;border-color:#6c3e48}
+body.dark :is(h1,h2,h3,h4,.heroDate,.logo,.brand){color:#fae8eb}
+body.dark .sectHead{background:#223f58}
+body.dark :is(.spot,.hotelResearch,.guideCard,.info:not(.warn),.dayAccordion>summary,.souvenirAccordion summary){background:#223f58;color:#fae8eb}
+body.dark :is(.travelBotIntro,.travelBotStatus,.time,.sub,.hotelResearchSub,.hotelCaveat){color:#b4cbe0}
+@media(max-width:680px){
+.scrollNav a{font-size:13px}
+.hero h1{font-size:30px}
+.heroDate{font-size:16px}
+.sectHead h2{font-size:21px}
+.travelExpensePanel .travelExpenseLinks a{font-size:13px}
+.travelBotMessageBody{font-size:15px}
+#summary .timeday span{font-size:13px}
+#summary .spot b{font-size:15px}
+#summary .spot span{font-size:14px}
+.dayAccLabel b{font-size:15px}
+}
+
+
+.logo,.brand{display:inline-flex;align-items:center;gap:10px}
+.moroccoFlag{display:block;width:30px;height:20px;flex:none;border-radius:2px;box-shadow:0 0 0 1px #0000000d}
+.heroLinks a{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.65);color:#fff;backdrop-filter:blur(4px)}
+.heroLinks a:hover{background:rgba(255,255,255,.25);border-color:#fff}
+
+/* Shared treatment for registration, overview and private booking pages. */
+.page-login h1{font-family:"Yu Mincho","Hiragino Mincho ProN",Georgia,serif;font-weight:600;color:#812a36}
+.page-login .eyebrow,.page-booking .eyebrow{display:flex;align-items:center;gap:10px}
+.page-login .eyebrow{color:#a32d3c}
+.page-login input,.currencyPicker span{border-color:#d7b5ba;color:var(--ink)}
+.currencyPicker input:focus-visible+span{outline-color:#399ade}
+.page-booking .card h2,.page-booking .flight h3{color:#902c3c}
+.page-booking .notice{background:#faeaea;border-left-color:#b73648;color:#693e48}
+.page-expenses .jpDate span{color:var(--ink)}
+body.dark .sectHead h2,body.dark #summary .timeday :is(b,span),body.dark #summary .spot span,body.dark .stat strong,body.dark .guideCity>h3{color:#fae8eb}
+body.dark :is(.travelExpenseHeader h2,.travelBotHeading h2,.travelBotEyebrow){color:#fae8eb}
+body.dark .dayAccordion>summary,body.dark .souvenirAccordion summary{background:#223f58}
+
+.page-login .status:empty{background:transparent}
