@@ -74,3 +74,7 @@ body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .
 #tour-included .tourScroll{display:block;position:relative;max-height:65vh;overflow:auto;margin:0 0 20px;isolation:isolate;contain:paint}
 #tour-included .tourScroll + p.sub{display:block;position:relative;clear:both;margin:0 0 8px;padding:0;line-height:1.75}
 @media print{#tour-included .tourScroll{max-height:none;overflow:visible;contain:none}}
+
+.offlineActions{display:flex;gap:8px;flex-wrap:wrap}.offlineActions button{padding:9px 13px}.offlineActions #deleteOffline{color:#a32d3c;border-color:#a32d3c}.offlineActions button:disabled{opacity:.45}
+.appShell .todayViewport{scroll-padding:0;scroll-behavior:auto}.appShell .todaySlide{scroll-margin:0}
+@media print{body.printGuide>.hero{display:block!important}body.printGuide>footer{display:block!important}body.printGuide .page>section[id]:not(#appHome):not(#appReservations):not(#appSchedule):not(#travelBot){display:block!important}body.printGuide .page>section.travelExpensePanel{display:none!important}body.printGuide .dayAccordion>summary{position:static!important}body.printGuide .dayAccordion{break-inside:auto}body.printGuide .dayAccBody{display:block!important}body.printGuide .tourScroll{max-height:none!important;overflow:visible!important}}
