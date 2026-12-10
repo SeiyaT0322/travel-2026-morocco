@@ -2,5 +2,8 @@
   "name": "morocco-expenses-api",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-08",
-  "workers_dev": true
+  "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  }
 }
