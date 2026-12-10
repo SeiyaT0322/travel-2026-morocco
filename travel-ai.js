@@ -38,6 +38,11 @@ async function ask(question){
   const answer=String(data.answer||'').trim();
   if(!answer)throw new Error('AIから回答が返りませんでした');
   pending.content.textContent=answer;pending.row.removeAttribute('data-state');
+  const refs=document.createElement('div');refs.className='travelBotSources';
+  const heading=document.createElement('strong');heading.textContent='情報源';refs.append(heading);
+  const sources=Array.isArray(data.sources)?data.sources:(data.source==='itinerary'?[{title:'旅行しおりの旅程情報',url:'./index.html#schedule'}]:[]);
+  for(const source of sources){if(!source||typeof source.title!=='string')continue;const line=document.createElement('p');line.textContent=source.title;try{const url=new URL(source.url,location.href);if(url.protocol==='https:'){const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.title+' ↗';line.replaceChildren(a);}}catch{}refs.append(line);}
+  const note=document.createElement('p');note.textContent=data.sourceNote||'外部サイトの検索・出典確認は行っていません。一般知識を含む回答は原本や公式情報で確認してください。';refs.append(note);pending.content.append(refs);
   history.push({role:'user',content:question},{role:'assistant',content:answer});
   if(history.length>24)history.splice(0,history.length-24);
   updateStatus('続けて質問できます');

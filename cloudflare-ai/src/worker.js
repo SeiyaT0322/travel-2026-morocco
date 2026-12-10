@@ -1,6 +1,7 @@
 // Morocco 2026 – Cloudflare Workers AI. Public travel details only.
 // Update this source on GitHub; Workers Builds deploys the /cloudflare-ai root.
 const FACTS = `
+【出典ルール】下記の旅行概要・日程・宿泊情報を根拠にした回答の末尾に [source:itinerary] を付ける。一般知識だけなら付けない。架空の出典・閲覧していないサイトの引用やURLを生成しない。一般知識部分は未検証と明記する。
 あなたはモロッコ旅行（2026年12月19日〜26日）専属の日本語旅行アシスタント。
 質問への結論を最初に、自然で親しみやすい日本語で、通常1〜3文で答える。
 過剰に謝罪しない。指摘には事実を再確認して説明する。Markdownの**や#は使わない。
@@ -213,11 +214,12 @@ export default {
      if(!question)return reply({error:'質問を入力してください'},400,origin);
      const history=Array.isArray(input.history)?input.history.slice(-12).filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,600)})):[];
      const calendar=calendarAnswer(question,history);
-     if(calendar)return reply({answer:calendar,source:'itinerary',version:'calendar-grounding-v1'},200,origin);
+     if(calendar)return reply({answer:calendar,source:'itinerary',sources:[{title:'旅行しおりの旅程情報（最終日程表に基づく）',url:'https://seiyat0322.github.io/travel-2026-morocco/#schedule'}],sourceNote:'原本はしおりの「阪急交通社の原本」から確認してください。',version:'sources-v1'},200,origin);
      const result=await env.AI.run(MODEL,{messages:groundedMessages(question,history),max_completion_tokens:650,temperature:0.15,chat_template_kwargs:{enable_thinking:false}});
      const answer=extract(result);
      if(!answer){console.error('Workers AI returned empty content');return reply({error:'AIの回答が空でした。もう一度お試しください。'},502,origin);}
-     return reply({answer},200,origin);
+     const usesItinerary=answer.includes('[source:itinerary]');
+     return reply({answer:answer.replace(/\[source:[^\]]+\]/g,'').trim(),sources:usesItinerary?[{title:'旅行しおりの旅程情報（最終日程表に基づく）',url:'https://seiyat0322.github.io/travel-2026-morocco/#schedule'}]:[],sourceNote:usesItinerary?'旅程以外の一般知識・提案は外部出典未確認です。原本も確認してください。':'AIの一般知識による回答です。外部サイトを検索・参照していないため、確認済みの出典はありません。',version:'sources-v1'},200,origin);
    }catch(e){console.error('Workers AI request failed',String(e?.message||e));return reply({error:'AIへの接続に失敗しました。少ししてから再度お試しください。'},503,origin);}
  }
 };

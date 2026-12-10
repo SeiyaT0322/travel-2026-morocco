@@ -141,3 +141,5 @@ body.dark .dayAccordion>summary,body.dark .souvenirAccordion summary{background:
 .packingItems label:has(input:checked){background:var(--soft)}
 .packingItems input:checked+span{text-decoration:line-through;color:var(--muted)}
 @media(max-width:680px){.packingItems{grid-template-columns:1fr}.packingAll{padding:14px}}
+
+.topActions{flex-wrap:wrap}.placeLanguage{display:flex;gap:3px}.placeLanguage button{font:600 12px sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--paper);cursor:pointer}.placeLanguage button[aria-pressed=true]{background:#2175b8;color:white}.travelBotSources{font-size:12px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.travelBotSources a{display:block;margin:4px 0}.travelBotSources p{margin:4px 0}
