@@ -174,11 +174,21 @@ function showStatus(s,type=''){
  el.hidden=false;el.textContent=s;el.className='status '+type;placeSettings(false);
 }
 function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');const key=$('accessKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url))throw Error('接続先はCloudflare Workersの https://...workers.dev URLを指定してください');if(!key)throw Error('アクセスキーを入力してください');return {url,key};}
+// Durable outbox; no access keys are stored in it.
+let outboxDb, syncing=false;
+function openOutbox(){if(!outboxDb)outboxDb=new Promise((resolve,reject)=>{const req=indexedDB.open('morocco-expense-outbox',1);req.onupgradeneeded=()=>req.result.createObjectStore('pending',{keyPath:'clientId'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});return outboxDb;}
+async function outbox(mode,fn){const db=await openOutbox();return new Promise((resolve,reject)=>{const tx=db.transaction('pending',mode),store=tx.objectStore('pending'),req=fn(store);tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+const pendingAll=()=>outbox('readonly',s=>s.getAll());
+const pendingPut=p=>outbox('readwrite',s=>s.put(p));
+const pendingDelete=id=>outbox('readwrite',s=>s.delete(id));
+async function showPending(){try{const entries=await pendingAll();let el=document.getElementById('pendingSync');if(!el){el=document.createElement('div');el.id='pendingSync';el.className='hint';$('entries').before(el);}el.replaceChildren();if(entries.length){const p=document.createElement('p');p.textContent='端末に保存済み・同期待ち '+entries.length+'件（集計には未反映）';el.append(p);for(const x of entries){const row=document.createElement('p');row.textContent=x.date+'｜'+x.payer+'｜'+x.category+'｜'+x.amount+' '+x.currency+(x.receipt?'｜写真あり':'');el.append(row);}const retry=document.createElement('button');retry.type='button';retry.className='secondary';retry.textContent='今すぐ同期';retry.onclick=()=>syncOutbox();el.append(retry);}el.hidden=!entries.length;}catch(e){/* storage unavailable */}}
+async function syncOutbox(){if(syncing||busy||!navigator.onLine||!$('accessKey').value)return;syncing=true;try{for(const p of await pendingAll()){try{const result=await api('create',p);if(!result.item||String(result.item.id)!==p.clientId)throw Error('同期結果を確認できません。新しいAPIの反映を確認してください。');await pendingDelete(p.clientId);++loadVersion;items=[result.item,...items.filter(x=>String(x.id)!==p.clientId)];}catch(e){showStatus('同期待ち：'+e.message,'error');break;}}render();await showPending();}catch(e){showStatus('同期できません：'+e.message,'error');}finally{syncing=false;}}
+window.addEventListener('online',syncOutbox);window.addEventListener('pageshow',syncOutbox);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncOutbox();});setInterval(syncOutbox,30000);
 async function api(action,payload={}){
  const {url,key}=config();
- const res=await fetch(url+'/expenses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({action,payload})});
+ let res;try{res=await fetch(url+'/expenses',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({action,payload}),signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(60000):undefined});}catch(e){throw Object.assign(Error('通信できません'),{retryable:true});}
  let obj;try{obj=await res.json();}catch(_){throw Error('APIからJSONが返りません。WorkerのコードとURLを確認してください');}
- if(!res.ok||!obj.ok)throw Error(obj.error||'保存処理に失敗しました');
+ if(!res.ok||!obj.ok)throw Object.assign(Error(obj.error||'保存処理に失敗しました'),{retryable:[502,503,504,429].includes(res.status)||String(obj.error||'').includes('為替レートを取得できません')});
  return obj;
 }
 function setTab(t){const overview=t==='overview';$('registerPanel').hidden=overview;$('overviewPanel').hidden=!overview;$('tabRegister').setAttribute('aria-selected',String(!overview));$('tabOverview').setAttribute('aria-selected',String(overview));location.hash=overview?'overview':'register';if(overview&&$('accessKey').value)load();else if(overview)render();}
@@ -329,9 +339,9 @@ async function load(){
  const version=++loadVersion;
  try{
   const result=await api('list');if(version!==loadVersion)return false;items=(result.items||[]).map(x=>({...x,payer:x.payer==='本人'?'誠也':x.payer==='同行者'?'ひなの':x.payer}));render();
-  showStatus('','ok');$('settings').open=false;return true;
+  showStatus('','ok');$('settings').open=false;await showPending();syncOutbox();return true;
  }catch(err){
-  if(version!==loadVersion)return false;showStatus('接続できません：'+err.message,'error');$('settings').open=true;return false;
+  if(version!==loadVersion)return false;showStatus('接続できません：'+err.message,'error');await showPending();if(!err.retryable)$('settings').open=true;return false;
  }
 }
 $('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
@@ -351,7 +361,10 @@ $('expenseForm').addEventListener('submit',async e=>{
  busy=true;$('submitExpense').disabled=true;
  try{
   const wasEditing=Boolean(editing);
-  const result=await api(wasEditing?'update':'create',payload);
+  if(!wasEditing){config();payload.clientId=crypto.randomUUID();await pendingPut(payload);}
+  let result;try{result=await api(wasEditing?'update':'create',payload);}catch(err){if(!wasEditing&&err.retryable){resetForm();showCompletion('端末への保存が完了しました','通信復旧後、アプリを開いている間に自動同期します。',false);await showPending();return;}if(!wasEditing)await pendingDelete(payload.clientId);throw err;}
+  if(!wasEditing&&result.item&&String(result.item.id)===payload.clientId)await pendingDelete(payload.clientId);
+  else if(!wasEditing){await pendingDelete(payload.clientId);showStatus('新しい同期APIが未反映の可能性があります。登録済みか一覧で確認してください。','error');return;}
   const saved=result.item;
   if(!saved||!saved.id||saved.scope!==payload.scope||(payload.receipt&&!saved.receiptId)||safeDate(saved.date)!==payload.date||(wasEditing&&String(saved.id)!==String(payload.id))){showStatus('保存先の日付を確認できません。重複登録を避けるため、再登録せず支出一覧を確認してください。','error');return;}
   ++loadVersion;
@@ -366,6 +379,6 @@ $('expenseForm').addEventListener('submit',async e=>{
 $('continueRegister').addEventListener('click',()=>{$('expenseSuccess').close();$('payerSeiya').focus();});
 $('viewAfterSave').addEventListener('click',()=>{const deletion=$('continueRegister').hidden;$('expenseSuccess').close();if(!deletion)setTab('overview');});
 if($('endpoint').value&&$('accessKey').value){load();}else{showStatus('初回設定が必要です。下の「接続設定・利用者の認証」を開いてWorkerのURLとアクセスキーを入力してください。');$('settings').open=true;}
-if(location.hash==='#overview')setTab('overview');
+if(location.hash==='#overview')setTab('overview');showPending();
 })();
 </script><nav class="appBottom" aria-label="主要メニュー"><div class="appBottomInner"><a href="./index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10v10H15v-6H9v6H3Z"/></svg><span>ホーム</span></a><a href="./index.html#itinerary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg><span>日程</span></a><a href="./index.html#reservations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 5v14"/></svg><span>予約</span></a><a href="#overview" aria-current="page" id="expenseNavLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h17v15H3z M15 10h6v6h-6z"/></svg><span>支出</span></a><a href="./index.html#travelBot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4z"/></svg><span>AI</span></a></div></nav><script>document.getElementById("expenseNavLink").addEventListener("click",function(e){e.preventDefault();document.getElementById("tabOverview").click();window.scrollTo(0,0)});</script></body></html>
