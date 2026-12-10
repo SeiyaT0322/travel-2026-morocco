@@ -29,3 +29,11 @@
 @media(max-width:680px){body.page-index.appShell .topInner .logo{font-size:14px;letter-spacing:.12em;gap:7px;white-space:nowrap}body.page-index.appShell .topInner .moroccoFlag{width:30px;height:20px}body.page-index.appShell .topActions{gap:3px!important}body.page-index.appShell .topActions .smallbtn{padding:4px;font-size:10px}body.page-index.appShell .placeLanguageSelect{width:78px!important;max-width:78px!important}body.page-index.appShell .topInner{flex-wrap:nowrap}}
 @media(max-width:380px){body.page-index.appShell .topInner .logo{font-size:12px;letter-spacing:.045em;gap:5px}body.page-index.appShell .topInner .moroccoFlag{width:27px;height:18px}body.page-index.appShell .placeLanguageSelect{width:72px!important;max-width:72px!important}}
 .page-expenses.appShell{--teal:#2175b8}.page-expenses.appShell .top{position:sticky;top:0;z-index:30}.page-expenses.appShell main{padding-bottom:16px}
+
+.appShell .todayTop [data-today="reset"]{font-size:13px;padding:6px 10px;min-height:32px}
+.appShell .appSectionNav{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:3px 0 9px}.appShell .appSectionNav[hidden]{display:none!important}.appShell .appSectionNav button{white-space:nowrap;flex:none;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);font-size:13px;padding:5px 11px}.appShell .appSectionNav button:active{background:var(--teal);color:white}
+.appShell #culture .panel{margin-bottom:18px}.appShell #culture .panel + *{margin-top:16px}
+.appShell #summary .grid2{display:block}.appShell #summary .grid2>.panel{margin-bottom:14px}
+.appShell #todayCard{overflow:hidden}
+.page-booking.appShell{--teal:#2175b8}
+@media print{.appSectionNav{display:none!important}}
