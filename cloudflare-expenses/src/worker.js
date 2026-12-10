@@ -31,13 +31,13 @@ export default {
     if(!env.GAS_EXPENSE_URL||!env.EXPENSE_GAS_SECRET||!env.EXPENSE_ACCESS_KEY)return respond({ok:false,error:'WorkerのSecretsが未設定です'},503,origin);
     const provided=request.headers.get('Authorization')||'';
     if(provided!=='Bearer '+env.EXPENSE_ACCESS_KEY)return respond({ok:false,error:'支出管理のアクセスキーが違います'},401,origin);
-    if(Number(request.headers.get('Content-Length')||0)>16000)return respond({ok:false,error:'データが大きすぎます'},413,origin);
+    if(Number(request.headers.get('Content-Length')||0)>1500000)return respond({ok:false,error:'データが大きすぎます'},413,origin);
     try{
-      const data=await request.json();
+      const body=await request.text();if(body.length>1500000)return respond({ok:false,error:'データが大きすぎます'},413,origin);const data=JSON.parse(body);
       if(!data||!['list','create','update','delete'].includes(data.action))return respond({ok:false,error:'操作が不正です'},400,origin);
       const payload=data.payload||{};
       const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),20000);
+      const timer=setTimeout(()=>controller.abort(),45000);
       let response;
       try{
         response=await fetch(env.GAS_EXPENSE_URL,{
