@@ -57,3 +57,15 @@ body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .
 .appShell .appPosition{color:#2175b8!important;font-size:12px;line-height:1.5;font-weight:600;padding-bottom:8px}
 .appShell.dark .appPosition{color:#86c9f8!important}
 @media(max-width:680px){.appShell .appSectionNav{grid-auto-columns:minmax(91px,1fr)}.appShell .appSectionNav button{min-width:91px;font-size:12px}}
+
+/* Native scrolling keeps adjacent day content under the finger. */
+.appShell #todayCard{touch-action:auto}
+.appShell .todayCarouselWrap{position:relative;min-width:0}
+.appShell .todayViewport{width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;transition:height .32s cubic-bezier(.2,.75,.25,1)}
+.appShell .todayViewport::-webkit-scrollbar{display:none}
+.appShell .todayTrack{display:flex;align-items:flex-start;width:100%;gap:0}
+.appShell .todaySlide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;padding:0 1px 3px}
+.appShell .todaySlide .todayDate{justify-content:center;padding:0 38px;min-height:52px}
+.appShell .todayCarouselWrap .todayArrow{position:absolute;top:18px;width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:23px;line-height:1;border-radius:9px}
+.appShell .todayPrev{left:1px}.appShell .todayNextArrow{right:1px}.appShell .todayArrow:disabled{opacity:.3;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.appShell .todayViewport{transition:none}}
