@@ -37,3 +37,15 @@
 .appShell #todayCard{overflow:hidden}
 .page-booking.appShell{--teal:#2175b8}
 @media print{.appSectionNav{display:none!important}}
+
+/* Tour inclusions: frozen category column and date header. */
+.tourTotals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.tourTotals>div{padding:12px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;text-align:center}.tourTotals strong{display:block;color:var(--teal,#2175b8);font-size:19px}.tourTotals small{display:block;color:var(--muted);font-size:12px}
+.tourScroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:10px;scrollbar-width:thin;isolation:isolate}.tourMatrix{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:13px;line-height:1.55}.tourMatrix th,.tourMatrix td{box-sizing:border-box;width:158px;min-width:158px;max-width:158px;padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}.tourMatrix thead th{position:sticky;top:0;z-index:3;background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 2px 3px #0000000c}.tourMatrix thead th small{display:block;color:var(--muted);font-size:10px}.tourMatrix th:first-child{position:sticky;left:0;z-index:2;width:95px;min-width:95px;max-width:95px;background:var(--paper);color:var(--ink);box-shadow:2px 0 4px #0000000c}.tourMatrix thead th:first-child{z-index:4}.tourMatrix .tourIncluded{background:#e9f3f9;color:#254d65}.tourMatrix .tourUnknown{background:#fff3db;color:#795c22}.tourMatrix .tourNone{background:var(--paper);color:var(--muted);text-align:center}.tourLegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:8px 0}.tourLegend span:nth-child(1){color:#2175b8}.tourLegend span:nth-child(2){color:#9c6c19}#tour-included .panel+.panel{margin-top:16px}
+body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .tourMatrix .tourUnknown{background:#493b25;color:#ffe6a9}
+.appShell .appSectionNav{padding:8px 0 9px;margin-top:4px;border-top:1px solid var(--line)}
+.appShell .appSectionNav button{font-size:14px;padding:7px 13px}
+.appShell .appSectionNav button[aria-current="location"]{background:#2175b8;color:#fff;border-color:#2175b8;font-weight:700}
+.appShell .appPosition{padding:0 0 10px;color:#2175b8;font-size:12px;font-weight:600}
+.appShell .appPosition[hidden]{display:none!important}
+@media(max-width:680px){.tourTotals{grid-template-columns:repeat(2,minmax(0,1fr))}.tourMatrix th,.tourMatrix td{width:145px;min-width:145px;max-width:145px}.tourMatrix th:first-child{width:85px;min-width:85px;max-width:85px}}
+@media print{.tourScroll{overflow:visible;max-height:none}.tourMatrix{width:100%;table-layout:fixed;font-size:8px}.tourMatrix th,.tourMatrix td,.tourMatrix th:first-child{width:auto;min-width:0;max-width:none;position:static;padding:4px}.appPosition{display:none!important}}
