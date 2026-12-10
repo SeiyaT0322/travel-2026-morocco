@@ -78,3 +78,11 @@ body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .
 .offlineActions{display:flex;gap:8px;flex-wrap:wrap}.offlineActions button{padding:9px 13px}.offlineActions #deleteOffline{color:#a32d3c;border-color:#a32d3c}.offlineActions button:disabled{opacity:.45}
 .appShell .todayViewport{scroll-padding:0;scroll-behavior:auto}.appShell .todaySlide{scroll-margin:0}
 @media print{body.printGuide>.hero{display:block!important}body.printGuide>footer{display:block!important}body.printGuide .page>section[id]:not(#appHome):not(#appReservations):not(#appSchedule):not(#travelBot){display:block!important}body.printGuide .page>section.travelExpensePanel{display:none!important}body.printGuide .dayAccordion>summary{position:static!important}body.printGuide .dayAccordion{break-inside:auto}body.printGuide .dayAccBody{display:block!important}body.printGuide .tourScroll{max-height:none!important;overflow:visible!important}}
+
+/* Today is button-driven; no horizontally scrollable date rail. */
+.appShell .todayViewport{overflow:hidden;overflow:clip;scroll-snap-type:none;touch-action:pan-y;height:auto;transition:none}
+.appShell .todayTrack{display:block;width:100%}.appShell .todaySlide{width:100%;scroll-snap-align:none}
+.appShell .todayCarouselWrap .todayArrow{top:10px;width:44px;height:44px;padding:0;background:#2175b8;color:#fff;border:1px solid #2175b8;border-radius:12px;box-shadow:0 2px 5px #2175b822}
+.appShell .todayArrow svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.appShell .todayCarouselWrap .todayArrow:disabled{opacity:1;background:var(--bg);border-color:var(--line);color:var(--muted);box-shadow:none}
+.appShell .todaySlide .todayDate{padding:0 50px;min-height:58px}
