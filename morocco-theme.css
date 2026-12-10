@@ -143,3 +143,14 @@ body.dark .dayAccordion>summary,body.dark .souvenirAccordion summary{background:
 @media(max-width:680px){.packingItems{grid-template-columns:1fr}.packingAll{padding:14px}}
 
 .topActions{flex-wrap:wrap}.placeLanguage{display:flex;gap:3px}.placeLanguage button{font:600 12px sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--paper);cursor:pointer}.placeLanguage button[aria-pressed=true]{background:#2175b8;color:white}.travelBotSources{font-size:12px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.travelBotSources a{display:block;margin:4px 0}.travelBotSources p{margin:4px 0}
+
+.placeLanguageSelect{display:none}
+@media(max-width:680px){
+ .placeLanguage [data-place-lang]{display:none}
+ .placeLanguageSelect{display:block;width:100%;max-width:124px;min-height:36px;font:500 16px sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+ .topInner{gap:8px}
+ .topActions{display:grid;grid-template-columns:auto auto;gap:5px;flex-shrink:0}
+ .topActions .placeLanguage{grid-column:1/-1}
+ .topActions .smallbtn{white-space:nowrap}
+ .topInner .logo{font-size:12px;letter-spacing:.1em;gap:7px}
+}
