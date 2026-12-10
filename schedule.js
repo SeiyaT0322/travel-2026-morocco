@@ -43,8 +43,7 @@ function render(){
  const label=document.createElement('div');label.className='calendarCorner';label.textContent='時刻';
  head.append(label);
  const tz=timezone==='Asia/Tokyo';
- const first=new Date(tz?'2026-12-19T00:00:00+09:00':'2026-12-19T00:00:00+01:00');
- const displayDates=Array.from({length:8},(_,i)=>{const d=new Date(first.getTime()+i*86400000);return dayStr(d.getTime())});
+ const displayDates=dates.filter(d=>d>='2026-12-19'&&d<='2026-12-26');
  for(const d of displayDates){const x=document.createElement('div');x.className='calendarDayHead';x.textContent=d.slice(5).replace('-','/')+' '+['日','月','火','水','木','金','土'][new Date(d+'T12:00:00Z').getUTCDay()];head.append(x)}
  root.append(head);
  const grid=document.createElement('div');grid.className='calendarBody';grid.style.gridTemplateColumns='55px repeat('+displayDates.length+',minmax(132px,1fr))';
