@@ -69,3 +69,8 @@ body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .
 .appShell .todayCarouselWrap .todayArrow{position:absolute;top:18px;width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:23px;line-height:1;border-radius:9px}
 .appShell .todayPrev{left:1px}.appShell .todayNextArrow{right:1px}.appShell .todayArrow:disabled{opacity:.3;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.appShell .todayViewport{transition:none}}
+
+/* Keep tour matrix and explanatory note in separate layout boxes. */
+#tour-included .tourScroll{display:block;position:relative;max-height:65vh;overflow:auto;margin:0 0 20px;isolation:isolate;contain:paint}
+#tour-included .tourScroll + p.sub{display:block;position:relative;clear:both;margin:0 0 8px;padding:0;line-height:1.75}
+@media print{#tour-included .tourScroll{max-height:none;overflow:visible;contain:none}}
