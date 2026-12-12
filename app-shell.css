@@ -86,3 +86,5 @@ body.dark .tourMatrix .tourIncluded{background:#203f52;color:#d4ebfa}body.dark .
 .appShell .todayArrow svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .appShell .todayCarouselWrap .todayArrow:disabled{opacity:1;background:var(--bg);border-color:var(--line);color:var(--muted);box-shadow:none}
 .appShell .todaySlide .todayDate{padding:0 50px;min-height:58px}
+
+.homeUtilities{margin:18px 0;color:var(--muted)}.homeUtilities summary{cursor:pointer;padding:10px 0}.homeUtilities .appTiles{margin-top:8px}.todayCityMap{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}.todayCityMap summary{cursor:pointer;font-weight:700;color:var(--teal)}.todayCityMap svg{display:block;width:100%;max-height:260px;margin:8px 0}.cityMapList{display:grid;gap:5px;margin-top:8px}.cityMapList a{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);padding:4px 0}.cityMapList a b{color:white;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;flex:none}.cityMapList a small{margin-left:auto;white-space:nowrap}
