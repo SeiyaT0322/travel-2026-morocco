@@ -1,4 +1,5 @@
-// Private diary and album. R2 bucket must not have a public URL.
+import { b2Bucket } from './b2.js';
+// Private diary and album in Backblaze B2.
 const PREFIX='morocco-2026/';
 const dates=Array.from({length:8},(_,i)=>'2026-12-'+(19+i));
 const people=['誠也','ひなの'];
@@ -14,9 +15,8 @@ function validImage(b,m){return m==='image/jpeg'?b[0]===255&&b[1]===216:m==='ima
 async function listAll(bucket,prefix){const out=[];let cursor;do{const x=await bucket.list({prefix,cursor,limit:500,include:['customMetadata']});out.push(...x.objects);cursor=x.truncated?x.cursor:undefined;}while(cursor);return out;}
 function metadata(o){const m=o.customMetadata||{};return {id:o.key.split('/').pop(),date:m.date,person:m.person,name:m.name,mime:m.mime,bytes:Number(m.bytes)||0,thumbBytes:Number(m.thumbBytes)||0,comment:m.comment||'',uploadedAt:m.uploadedAt};}
 export async function journal(request,env){
- if(!env.JOURNAL_BUCKET)return json({ok:false,error:'Cloudflare R2の接続設定が必要です'},503);
- const b=env.JOURNAL_BUCKET;
  try{
+ const b=await b2Bucket(env);
   if(Number(request.headers.get('Content-Length')||0)>29000000)return json({ok:false,error:'画像が大きすぎます（原本20MBまで）'},413);
   const body=await request.text();if(body.length>29000000)return json({ok:false,error:'画像が大きすぎます'},413);
   const {action,payload:p={}}=JSON.parse(body);
@@ -24,7 +24,7 @@ export async function journal(request,env){
    const [photos,notes]=await Promise.all([listAll(b,PREFIX+'meta/'),listAll(b,PREFIX+'notes/')]);
    const records=await Promise.all(notes.map(async o=>{const v=await b.get(o.key);return v?await v.json():null;}));
    const items=photos.map(metadata).sort((a,c)=>c.date.localeCompare(a.date)||c.uploadedAt.localeCompare(a.uploadedAt));
-   return json({ok:true,photos:items,notes:records.filter(Boolean),bytes:items.reduce((n,x)=>n+x.bytes+x.thumbBytes,0)});
+   return json({ok:true,photos:items,notes:records.filter(Boolean),bytes:await b.usage()});
   }
   if(action==='saveNote'){
    if(!dates.includes(p.date)||!people.includes(p.person))throw Error('日付・記録者を確認してください');
@@ -37,6 +37,7 @@ export async function journal(request,env){
    const existing=await b.head(metaKey(p.id));if(existing)return json({ok:true,photo:metadata(existing)});
    const image=decode(p.image,20*1024*1024),thumb=decode(p.thumb,512*1024);
    if(!validImage(image,p.mime)||!validImage(thumb,'image/jpeg'))throw Error('画像形式が不正です');
+   if(await b.usage()+image.length+thumb.length+16384>9000000000)throw Error('保存容量の上限（9GB）に達しました');
    const m={date:p.date,person:p.person,name:text(p.name,120),mime:p.mime,bytes:String(image.length),thumbBytes:String(thumb.length),comment:text(p.comment,300),uploadedAt:new Date().toISOString()};
    await b.put(photoKey(p.id),image,{httpMetadata:{contentType:p.mime}});
    await b.put(thumbKey(p.id),thumb,{httpMetadata:{contentType:'image/jpeg'}});
