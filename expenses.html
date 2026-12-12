@@ -173,7 +173,7 @@ function showStatus(s,type=''){
  if(type==='ok'){el.textContent='';el.hidden=true;placeSettings(true);return;}
  el.hidden=false;el.textContent=s;el.className='status '+type;placeSettings(false);
 }
-function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');const key=$('accessKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url))throw Error('接続先はCloudflare Workersの https://...workers.dev URLを指定してください');if(!key)throw Error('アクセスキーを入力してください');return {url,key};}
+function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');if(url!==expenseOrigin)throw Error('移行後の支出管理WorkerのURLを確認してください');const key=$('accessKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url))throw Error('接続先はCloudflare Workersの https://...workers.dev URLを指定してください');if(!key)throw Error('アクセスキーを入力してください');return {url,key};}
 // Durable outbox; no access keys are stored in it.
 let outboxDb, syncing=false;
 function openOutbox(){if(!outboxDb)outboxDb=new Promise((resolve,reject)=>{const req=indexedDB.open('morocco-expense-outbox',1);req.onupgradeneeded=()=>req.result.createObjectStore('pending',{keyPath:'clientId'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});return outboxDb;}
@@ -344,7 +344,8 @@ async function load(){
   if(version!==loadVersion)return false;showStatus('接続できません：'+err.message,'error');await showPending();if(!err.retryable)$('settings').open=true;return false;
  }
 }
-$('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'';$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
+const expenseOrigin='https://morocco-expenses-api.ts0322.workers.dev';
+$('endpoint').value=expenseOrigin;$('accessKey').value=sessionStorage.getItem('morocco-expense-key')||'';
 $('spendDate').value=dateLocal();syncSpendDate();
 $('tabRegister').addEventListener('click',()=>setTab('register'));$('tabOverview').addEventListener('click',()=>setTab('overview'));
 $('connect').addEventListener('click',async()=>{try{const {url,key}=config();localStorage.setItem('morocco-expense-endpoint',url);sessionStorage.setItem('morocco-expense-key',key);await load();}catch(e){showStatus(e.message,'error');}});

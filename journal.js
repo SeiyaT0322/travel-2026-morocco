@@ -3,8 +3,9 @@ const $=id=>document.getElementById(id),dates=Array.from({length:8},(_,i)=>'2026
 const plans=['成田 → ドーハ','カサブランカ → フェズ','フェズ旧市街のガイド観光','シャウエン旧市街','タンジェ経由でマラケシュへ','マラケシュのガイド観光','カサブランカ → ドーハ','ドーハ → 成田'];
 let date=dates.includes(new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'}))?new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Casablanca'}):dates[0],photos=[],notes=[],active=false,dirty=false,loadedPerson='誠也',generation=0,viewList=[],viewIndex=0,viewUrl='',thumbUrls=new Map(),observer=null,viewGeneration=0,busy=false;
 const status=t=>$('status').textContent=t||'';
-$('endpoint').value=localStorage.getItem('morocco-expense-endpoint')||'https://morocco-expenses-api.takeda-seiya-0322.workers.dev';$('key').value=sessionStorage.getItem('morocco-expense-key')||'';
-function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');const key=$('key').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url)||!key)throw Error('Worker URLとアクセスキーを入力してください');return {url,key};}
+const expenseOrigin='https://morocco-expenses-api.ts0322.workers.dev';
+$('endpoint').value=expenseOrigin;$('key').value=sessionStorage.getItem('morocco-expense-key')||'';
+function config(){const url=$('endpoint').value.trim().replace(/\/+$/,'');if(url!==expenseOrigin)throw Error('移行後の支出管理WorkerのURLを確認してください');const key=$('key').value.trim();if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url)||!key)throw Error('Worker URLとアクセスキーを入力してください');return {url,key};}
 async function api(action,payload={},binary=false){const {url,key}=config();const r=await fetch(url+'/journal',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({action,payload})});if(binary&&r.ok&&r.headers.get('Content-Type')?.startsWith('image/'))return r.blob();let data;try{data=await r.json();}catch{throw Error('APIが未反映、または通信に失敗しました');}if(!r.ok||!data.ok)throw Error(data.error||'処理に失敗しました');return data;}
 function make(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;}
 function labelDate(d){return d.slice(5).replace('-','/');}
