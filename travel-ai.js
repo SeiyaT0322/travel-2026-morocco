@@ -8,7 +8,7 @@ const button=document.getElementById('travelBotSubmit');
 const reset=document.getElementById('travelBotReset');
 const status=document.getElementById('travelBotStatus');
 if(!form||!input||!output||!button||!status)return;
-const ENDPOINT='https://morocco-travel-ai.takeda-seiya-0322.workers.dev/chat';
+const ENDPOINT='https://morocco-travel-ai.ts0322.workers.dev/chat';
 const history=[];
 let waiting=false;
 function updateStatus(message){status.textContent=message;}
