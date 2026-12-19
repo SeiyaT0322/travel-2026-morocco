@@ -106,7 +106,7 @@
  .jpDate{position:relative;min-width:0}.jpDate input[type="date"]{color:transparent;position:relative;z-index:1;background:transparent}.jpDate input[type="date"]::-webkit-datetime-edit{color:transparent}.jpDate span{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;background:white;border-radius:10px;color:#302b27;font-size:16px;pointer-events:none}.jpDate input[type="date"]::-webkit-calendar-picker-indicator{opacity:1}
 .payerPicker{min-width:0}.payerPicker input{padding:0!important;border:0!important}.payerPicker span{font-size:14px}
 .settlementStats{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);color:var(--ink);font-size:13px}.settlementStats h3{font-size:16px;margin:0 0 8px}.settlementStats .summaryRow{gap:8px}.settlementStats .summaryRow strong{white-space:nowrap}.settlementTransfer{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:grid;gap:4px;text-align:center}.settlementTransfer strong{font-size:20px;color:var(--accent)}.settlementStats .hint{margin:8px 0 0}
-</style><link rel="stylesheet" href="./morocco-theme.css?v=20261210-3"><link rel="stylesheet" href="./app-shell.css?v=3"></head><body class="page-expenses appShell">
+</style><link rel="stylesheet" href="./morocco-theme.css?v=20261210-3"><link rel="stylesheet" href="./app-shell.css?v=3"><meta name="morocco-release" content="20261219-16"></head><body class="page-expenses appShell">
 <header class="top"><div class="wrap toprow"><a class="brand homeLink" href="./index.html" aria-label="ホームに戻る"><svg class="moroccoFlag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" role="img" aria-label="モロッコ国旗"><rect width="60" height="40" fill="#c1272d"/><path d="M30 10 L35.88 28.09 L20.49 16.91 L39.51 16.91 L24.12 28.09 Z" fill="none" stroke="#006233" stroke-width="1.6" stroke-linejoin="miter"/></svg>MOROCCO / 2026</a><a class="link" href="./index.html">← 旅のしおりへ戻る</a></div></header>
 <main class="wrap">
 <div class="heading"><h1>旅の支出管理</h1></div>
@@ -387,4 +387,33 @@ $('viewAfterSave').addEventListener('click',()=>{const deletion=$('continueRegis
 if($('endpoint').value&&$('accessKey').value){const key=$('accessKey').value.trim(),epoch=authEpoch;load().then(ok=>{if(ok&&!remembered&&epoch===authEpoch&&$('accessKey').value.trim()===key)rememberAuth(key);});}else{showStatus('初回設定が必要です。下の「接続設定・利用者の認証」を開いてWorkerのURLとアクセスキーを入力してください。');$('settings').open=true;}
 if(location.hash==='#overview'){ $('registerPanel').hidden=true;$('overviewPanel').hidden=false;$('tabRegister').setAttribute('aria-selected','false');$('tabOverview').setAttribute('aria-selected','true');}showPending();
 })();
-</script><nav class="appBottom" aria-label="主要メニュー"><div class="appBottomInner"><a href="./index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10v10H15v-6H9v6H3Z"/></svg><span>ホーム</span></a><a href="./index.html#itinerary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg><span>日程</span></a><a href="./index.html#reservations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 5v14"/></svg><span>予約</span></a><a href="#register" aria-current="page" id="expenseNavLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h17v15H3z M15 10h6v6h-6z"/></svg><span>支出</span></a><a href="./index.html#travelBot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4z"/></svg><span>AI</span></a></div></nav><script>document.getElementById("expenseNavLink").addEventListener("click",function(e){e.preventDefault();document.getElementById("tabRegister").click();window.scrollTo(0,0)});</script></body></html>
+</script><nav class="appBottom" aria-label="主要メニュー"><div class="appBottomInner"><a href="./index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10v10H15v-6H9v6H3Z"/></svg><span>ホーム</span></a><a href="./index.html#itinerary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg><span>日程</span></a><a href="./index.html#reservations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 5v14"/></svg><span>予約</span></a><a href="#register" aria-current="page" id="expenseNavLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h17v15H3z M15 10h6v6h-6z"/></svg><span>支出</span></a><a href="./index.html#travelBot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4z"/></svg><span>AI</span></a></div></nav><script>document.getElementById("expenseNavLink").addEventListener("click",function(e){e.preventDefault();document.getElementById("tabRegister").click();window.scrollTo(0,0)});</script><script id="pwaUpdateBootstrap">(()=>{'use strict';
+const version=document.querySelector('meta[name="morocco-release"]').content,base=new URL('./',location.href),page=location.pathname.endsWith('/')?'index.html':location.pathname.split('/').pop();
+let dirty=false,checking=false,lastCheck=0,target='',failed=false;
+const note=document.createElement('div');note.style.cssText='font-size:12px;text-align:center;padding:8px 12px 80px;color:inherit;';note.setAttribute('role','status');
+const label=document.createElement('span');label.textContent='アプリ版 '+version+' ';note.append(label);
+const button=document.createElement('button');button.type='button';button.textContent='最新版を確認';button.style.cssText='font:inherit;padding:4px 8px;';note.append(button);document.body.append(note);
+const mark=e=>{if(e.target!==button&&e.target.matches?.('input,select,textarea,[contenteditable=true]'))dirty=true;};
+document.addEventListener('input',mark,true);document.addEventListener('change',mark,true);document.addEventListener('submit',()=>{dirty=true;},true);
+document.addEventListener('click',e=>{if(e.target.closest?.('#expenseForm button,#connect,#disconnect,#settings button,#entries button,#travelBot button'))dirty=true;},true);
+const unsafe=()=>dirty||!!document.querySelector('dialog[open],#submitExpense:disabled');
+function navigate(){const u=new URL(location.href);u.searchParams.set('_pwa_release',target);u.searchParams.set('_pwa_reload',String(Date.now()));location.replace(u.href);}
+async function check(manual=false){
+ if(checking||navigator.onLine===false||(!manual&&Date.now()-lastCheck<10000))return;
+ checking=true;lastCheck=Date.now();button.disabled=true;
+ try{
+ const u=new URL(page,base);u.searchParams.set('_pwa_probe',String(Date.now()));
+ const res=await fetch(u.href,{cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('HTTP');
+ const html=await res.text(),match=html.match(/<meta name="morocco-release" content="([0-9-]+)">/);if(!match)throw Error('version');
+ target=match[1];failed=false;
+ if(target===version){label.textContent='アプリ版 '+version+' ／ 最新 ';button.textContent='最新版を確認';return;}
+ if(target<version){label.textContent='アプリ版 '+version+' ／ 配信更新中 ';return;}
+ const already=new URL(location.href).searchParams.get('_pwa_release')===target;
+ if(!unsafe()&&!already){navigate();return;}
+ label.textContent=unsafe()?'新版あり。入力・保存を完了してから更新してください。':'新版あり。手動で更新してください。';button.textContent='最新版に更新';
+ }catch(_){failed=true;label.textContent='アプリ版 '+version+' ／ 更新確認できません ';}finally{checking=false;button.disabled=false;}
+}
+button.addEventListener('click',()=>{if(target&&target>version&&!failed){if(unsafe()){label.textContent='入力・保存を完了し、画面を開き直してから更新してください。';return;}navigate();}else check(true);});
+if('serviceWorker'in navigator){navigator.serviceWorker.register(new URL('sw.js',base).href,{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}
+window.addEventListener('pageshow',()=>check());window.addEventListener('online',()=>{lastCheck=0;check();});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});check();
+})();</script></body></html>
