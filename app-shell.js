@@ -27,16 +27,16 @@ let requestedDay=0;function route(){const raw=location.hash.slice(1),id=['home',
 document.body.classList.add('appShell');window.addEventListener('hashchange',route);route();
 let printState=null;function preparePrint(){if(printState)return;const details=[...page.querySelectorAll('details')];printState={details:details.map(d=>[d,d.open]),hidden:[...sections,hero,document.querySelector('body>footer')].filter(Boolean).map(e=>[e,e.hidden])};for(const [d] of printState.details)d.open=true;for(const [e] of printState.hidden)e.hidden=false;document.body.classList.add('printGuide');}function finishPrint(){if(!printState)return;for(const [d,v] of printState.details)d.open=v;for(const [e,v] of printState.hidden)e.hidden=v;printState=null;document.body.classList.remove('printGuide');}window.addEventListener('beforeprint',preparePrint);window.addEventListener('afterprint',finishPrint);home.addEventListener('click',e=>{if(e.target.closest('a[href="#print-guide"]')){e.preventDefault();preparePrint();requestAnimationFrame(()=>window.print());}});
 const trips=[
-['成田・ドーハ',null,[['14:25','成田空港集合','Asia/Tokyo'],['16:55','成田出発','Asia/Tokyo'],['23:40','ドーハ到着','Asia/Qatar']]],
-['カサブランカ・フェズ','HOTEL MOUNIA FEZ',[['01:10','ドーハ出発','Asia/Qatar'],['06:35','カサブランカ到着'],['10:28','列車でフェズへ'],['14:33','フェズ到着']]],
+['成田・ドーハ',null,[['14:25','成田空港集合（日本時間）','Asia/Tokyo'],['16:55','成田出発（日本時間）','Asia/Tokyo'],['23:40','ドーハ到着（当初予定・ドーハ時間）','Asia/Qatar']]],
+['カサブランカ・フェズ','HOTEL MOUNIA FEZ',[['08:30','ドーハ出発（変更通知・ドーハ時間）','Asia/Qatar'],['14:55頃','カサブランカ到着（推定）'],['時刻未確認','再手配済み列車・送迎でフェズへ']]],
 ['フェズ','HOTEL MOUNIA FEZ',[['09:00','半日ガイド観光'],['13:00','自由行動']]],
 ['シャウエン','VANCII HOTEL',[['08:30','ホテル出発'],['12:00','昼食'],['13:00','旧市街観光']]],
-['マラケシュ','HOTEL ISLANE MARRAKECH',[['08:00','ホテル出発'],['11:00','タンジェ駅出発'],['13:43','カサ・ヴォヤジャール駅出発'],['16:37','マラケシュ到着']]],
+['マラケシュ','HOTEL ISLANE MARRAKECH',[['08:00','ホテル出発'],['10:30頃','タンジェ駅到着'],['11:00','タンジェ駅出発'],['13:17','カサ・ヴォヤジャール駅到着'],['13:43','カサ・ヴォヤジャール駅出発'],['16:37','マラケシュ到着'],['17:30頃','ホテル送迎'],['18:00頃','ホテル到着']]],
 ['マラケシュ','HOTEL ISLANE MARRAKECH',[['09:00','半日ガイド観光'],['13:00','自由行動']]],
-['カサブランカ・ドーハ',null,[['08:15','ホテル出発'],['14:30','カサブランカ出発']]],
-['ドーハ・成田',null,[['02:15','ドーハ出発','Asia/Qatar'],['17:55','成田到着','Asia/Tokyo']]]];
+['カサブランカ・ドーハ',null,[['08:15','ホテル出発'],['12:30予定','カサブランカ空港到着（英文日程表）'],['14:30','カサブランカ出発']]],
+['ドーハ・成田',null,[['00:15','ドーハ到着（ドーハ時間）','Asia/Qatar'],['02:15','ドーハ出発（ドーハ時間）','Asia/Qatar'],['17:55','成田到着（日本時間）','Asia/Tokyo']]]];
 const card=byId('todayCard');
-const dateKey=(d=new Date())=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')};const tripDates=trips.map((_,i)=>'2026-12-'+(19+i));let selected=0;function current(){const k=dateKey(),i=tripDates.indexOf(k);return i<0?0:i+1}selected=current();
+const dateKey=(d=new Date())=>new Date(d.getTime()+3600000).toISOString().slice(0,10);const tripDates=trips.map((_,i)=>'2026-12-'+(19+i));let selected=0;function current(){const k=dateKey(),i=tripDates.indexOf(k);return i<0?0:i+1}selected=current();
 let weather=null;function wxHTML(){if(!weather)return '<small>天気情報を取得できない場合は表示されません。</small>';return '<div class="todayWeather">'+weather.map(w=>'<div><b>'+w.city+'</b><br>'+w.icon+' '+w.temp+'℃<small>最低 '+w.min+'° / 最高 '+w.max+'°</small></div>').join('')+'</div><small>天気：Open-Meteo（現地の本日）</small>';}
 
 
@@ -63,7 +63,7 @@ function dayHTML(selected){const t=trips[selected-1],today=current(),isActual=se
 card.innerHTML='<div class="todayTop"><b>TODAY DASHBOARD</b><button type="button" data-today="reset">今日に戻る</button></div><div class="todayCarouselWrap"><div class="todayViewport" aria-label="選択した日付の予定"><div class="todayTrack"></div></div><button class="todayArrow todayPrev" type="button" data-today="prev" aria-label="前の日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="todayArrow todayNextArrow" type="button" data-today="next" aria-label="次の日"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="todayDots">'+Array.from({length:9},(_,i)=>'<button type="button" data-today="'+i+'" aria-label="'+(i?'12/'+(18+i):'旅行期間外')+'"></button>').join('')+'</div>';
 const viewport=card.querySelector('.todayViewport'),track=card.querySelector('.todayTrack');const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animation=null;
-function clocks(){const now=new Date();for(const [key,zone] of [['MA','Africa/Casablanca'],['JP','Asia/Tokyo']]){const t=new Intl.DateTimeFormat('ja-JP',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);track.querySelectorAll('[data-clock="'+key+'"]').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}}
+function clocks(){const now=new Date();for(const [key,zone] of [['MA','Africa/Casablanca'],['JP','Asia/Tokyo']]){const t=new Date(now.getTime()+(key==='MA'?1:9)*3600000).toISOString().slice(11,16);track.querySelectorAll('[data-clock="'+key+'"]').forEach(e=>{if(e.textContent!==t)e.textContent=t;});}}
 
 function controls(){card.querySelector('[data-today="prev"]').disabled=selected===0;card.querySelector('[data-today="next"]').disabled=selected===8;card.querySelectorAll('.todayDots button').forEach((b,i)=>{if(i===selected)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
 function render(direction=0){if(animation){animation.cancel();animation=null;}disposeCityMaps();track.innerHTML='<div class="todaySlide">'+dayHTML(selected)+'</div>';setupCityMaps();clocks();controls();if(direction&&!reduced()&&track.animate){animation=track.animate([{transform:'translateX('+(direction*30)+'px)',opacity:.55},{transform:'translateX(0)',opacity:1}],{duration:240,easing:'cubic-bezier(.2,.75,.25,1)'});}}
