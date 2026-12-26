@@ -175,7 +175,7 @@ function showStatus(s,type=''){
 }
 const REMEMBER_KEY='morocco-expense-remember-v1', LEGACY_KEY='morocco-expense-key', REMEMBER_MS=7*24*60*60*1000;
 let remembered=null, authEpoch=0;
-function forgetAuth(){remembered=null;try{localStorage.removeItem(REMEMBER_KEY);}catch(_){}try{sessionStorage.removeItem(LEGACY_KEY);}catch(_){}}
+function forgetAuth(){splitReady=false;remembered=null;try{localStorage.removeItem(REMEMBER_KEY);}catch(_){}try{sessionStorage.removeItem(LEGACY_KEY);}catch(_){}}
 function restoreAuth(){try{const raw=localStorage.getItem(REMEMBER_KEY);if(raw){const v=JSON.parse(raw);if(typeof v.key==='string'&&v.key&&Number.isFinite(v.expires)&&v.expires>Date.now()&&v.expires<=Date.now()+REMEMBER_MS){remembered=v;return v.key;}forgetAuth();return '';}}catch(_){forgetAuth();return '';}try{return sessionStorage.getItem(LEGACY_KEY)||'';}catch(_){return '';}}
 function rememberAuth(key){if(!key)return;remembered={key,expires:Date.now()+REMEMBER_MS};try{localStorage.setItem(REMEMBER_KEY,JSON.stringify(remembered));}catch(_){try{sessionStorage.setItem(LEGACY_KEY,key);}catch(_){}}}
 function expireAuth(){if(remembered&&remembered.expires<=Date.now()){++authEpoch;++loadVersion;forgetAuth();$('accessKey').value='';items=[];render();showStatus('認証の有効期限が切れました。再接続してください。');$('settings').open=true;return true;}return false;}
@@ -234,7 +234,7 @@ function scopeChoice(){return document.querySelector('input[name="expenseScope"]
 function splitChoice(){return document.querySelector('input[name="splitChoice"]:checked')?.value||'half';}
 function syncSplit(){
  const scope=scopeChoice(),custom=scope==='精算対象'&&splitChoice()==='custom';
- $('splitFields').hidden=scope!=='精算対象';$('customSplit').hidden=!custom;$('seiyaShare').required=custom;
+ $('splitFields').hidden=scope!=='精算対象';$('customSplit').hidden=!custom;$('seiyaShare').required=custom;$('seiyaShare').disabled=!custom;
  if(scope==='精算済み'&&$('currency').value!=='JPY')moneyCurrency('JPY');
  const unit=$('currency').value==='JPY'?1:100,total=Number($('amount').value),part=Number($('seiyaShare').value);
  $('seiyaShare').step=1/unit;$('seiyaShare').max=String(Math.max(0,total));
@@ -243,7 +243,7 @@ function syncSplit(){
 document.querySelectorAll('input[name="expenseScope"],input[name="splitChoice"],input[name="currencyChoice"]').forEach(r=>r.addEventListener('change',syncSplit));
 $('amount').addEventListener('input',syncSplit);$('seiyaShare').addEventListener('input',syncSplit);$('currency').addEventListener('change',syncSplit);syncSplit();
 function splitAmounts(x){const total=Number(x.yen);if(!Number.isFinite(total)||total<0)throw Error('円換算額が不正です');if(x.splitMode==='custom'){const amount=Number(x.amount),part=Number(x.seiyaShare);if(x.seiyaShare==null||x.seiyaShare===''||!Number.isFinite(amount)||amount<=0||!Number.isFinite(part)||part<0||part>amount)throw Error('負担額が不正です');const a=total*part/amount;return [a,total-a];}if(x.splitMode&&x.splitMode!=='half')throw Error('負担方式が不正です');return [total/2,total/2];}
-function splitMatches(item,p){return !!item&&((!p.splitMode||p.splitMode==='half')?(!item.splitMode||item.splitMode==='half'):item.splitMode===p.splitMode&&(p.splitMode!=='custom'||Number(item.seiyaShare)===p.seiyaShare));}
+function splitMatches(item,p){return !!item&&((!p.splitMode||p.splitMode==='half')?(!item.splitMode||item.splitMode==='half'):item.splitMode===p.splitMode&&(p.splitMode!=='custom'||item.seiyaShare!=null&&item.seiyaShare!==''&&Number(item.seiyaShare)===p.seiyaShare));}
 function num(v){const x=Number(String(v).replace(/,/g,''));return Number.isFinite(x)?x:0;}
 function yen(v){return currency.format(Math.round(num(v)));}
 function renderStats(parent,values){parent.replaceChildren();const rows=Object.entries(values).sort((a,b)=>b[1]-a[1]);if(!rows.length){parent.textContent='まだ支出はありません。';return;}for(const [label,value] of rows){const row=document.createElement('div');row.className='summaryRow';const left=document.createElement('span'),right=document.createElement('strong');left.textContent=label;right.textContent=yen(value);row.append(left,right);parent.append(row);}}
@@ -293,7 +293,7 @@ function renderSettlement(){
  const root=$('settlementStats');root.replaceChildren();
  const heading=document.createElement('h3');heading.textContent='最終精算（全期間・全費目）';root.append(heading);
  const line=(label,value)=>{const row=document.createElement('div');row.className='summaryRow';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=value;row.append(a,b);root.append(row);};
- const paid=[0,0],owed=[0,0];let transfer=0;
+ if(!splitReady){line('最終精算','接続して最新版APIを確認してください');return;}const paid=[0,0],owed=[0,0];let transfer=0;
  try{const seen=new Set();for(const x of items){if(x.status==='削除')continue;if(!x.id||seen.has(String(x.id)))throw Error('支出IDを確認してください');seen.add(String(x.id));if(x.scope==='個人支出'&&x.splitMode!=='transfer')continue;
  const i=x.payer==='誠也'?0:x.payer==='ひなの'?1:-1;if(i<0)throw Error('支払者を確認してください');
  if(x.splitMode==='transfer'){if(x.currency!=='JPY'||!Number.isInteger(Number(x.amount))||Number(x.amount)<=0)throw Error('精算済み送金を確認してください');transfer+=(i===0?1:-1)*Number(x.amount);continue;}
@@ -359,7 +359,7 @@ async function load(){
   const result=await api('list',{splitVersion:2});if(version!==loadVersion)return false;splitReady=result.splitVersion===2;items=(result.items||[]).map(x=>({...x,payer:x.payer==='本人'?'誠也':x.payer==='同行者'?'ひなの':x.payer}));render();
   showStatus('','ok');$('settings').open=false;await showPending();syncOutbox();return true;
  }catch(err){
-  if(version!==loadVersion)return false;showStatus('接続できません：'+err.message,'error');await showPending();if(!err.retryable)$('settings').open=true;return false;
+  if(version!==loadVersion)return false;splitReady=false;showStatus('接続できません：'+err.message,'error');await showPending();if(!err.retryable)$('settings').open=true;return false;
  }
 }
 $('endpoint').value=(()=>{const saved=localStorage.getItem('morocco-expense-endpoint');return saved&&saved.trim().replace(/\/+$/,'')==="https://morocco-expenses-api.ts0322.workers.dev"?saved:"https://morocco-expenses-api.ts0322.workers.dev";})();$('accessKey').value=restoreAuth();window.addEventListener('storage',e=>{if((e.key===REMEMBER_KEY||e.key===null)&&!e.newValue){++authEpoch;++loadVersion;forgetAuth();$('accessKey').value='';items=[];render();$('settings').open=true;}});window.addEventListener('focus',expireAuth);
